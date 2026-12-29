@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>人生 · 观察原型 v0.5</title>
+<title>人生 · 观察原型 v0.6</title>
 <style>
   :root{
     --bg:#f4f5f7; --card:#ffffff; --ink:#22262c; --sub:#6b7280; --line:#e5e7eb;
     --c-ren:#e07a5f; --c-li:#3d7ea6; --c-zi:#6a994e; --c-wo:#9c6ade; --c-shi:#8d99ae; --c-jie:#c65f85;
-    --r:14px; --dock-h:92px;
+    --r:14px; --dock-h:206px;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   body{
@@ -111,7 +111,7 @@
   #memModal .sheet{background:var(--card); border:1px solid var(--line); border-radius:16px; width:min(420px, 100%); max-height:min(72vh, 620px); display:flex; flex-direction:column; padding:14px 16px; box-shadow:0 12px 40px rgba(0,0,0,.18);}
   #memModal .sheet header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
   #memModal .sheet header b{letter-spacing:2px; font-size:15px;}
-  #memModal .close{border:1px solid var(--line); background:#fff; border-radius:999px; width:28px; height:28px; font-size:14px; color:var(--sub);}
+  #memModal .close, #moreModal .close{border:1px solid var(--line); background:#fff; border-radius:999px; width:28px; height:28px; font-size:14px; color:var(--sub);}
   .log-wrap{overflow-y:auto;}
   #memModal .log-wrap{flex:1;}
 
@@ -125,19 +125,50 @@
   .mem.hijack{border-left-color:var(--c-jie);}
   .mem.hijack .who{color:var(--c-jie);}
 
-  /* ---------- 关注表 · 底部固定 Dock（九宫格键盘式） ---------- */
+  /* ---------- 注视选项 · 底部固定九宫格键盘 ---------- */
   #focusDock{position:fixed; left:0; right:0; bottom:0; z-index:28; height:var(--dock-h);
     background:rgba(244,245,247,.94); backdrop-filter:blur(10px); border-top:1px solid var(--line);
-    display:flex; align-items:center; justify-content:center; padding:10px 12px;}
-  .dock-inner{width:100%; max-width:1180px;}
-  .dock-keys{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
-  .dock-key{background:var(--card); border:1px solid var(--line); border-bottom-width:3px; border-radius:10px; padding:6px 8px 8px; text-align:center;}
-  .dock-key .lab{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; margin-bottom:5px;}
-  .dock-key .lab b{font-weight:600;}
-  .dock-key .lab .n{font-size:13px; font-weight:700;}
-  .dock-key .bar{height:6px;}
-  .dock-key.zero{opacity:.55;}
-  .dock-cap{text-align:center; font-size:10px; color:var(--sub); letter-spacing:3px; margin-top:6px;}
+    display:flex; align-items:center; justify-content:center; padding:8px 12px;}
+  .dock-inner{width:100%; max-width:560px;}
+  .dock-keys{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .opt-key{position:relative; background:var(--card); border:1px solid var(--line); border-bottom-width:3px;
+    border-radius:12px; padding:6px 9px; display:flex; align-items:center; gap:7px; text-align:left;
+    user-select:none; cursor:pointer; transition:transform .1s, box-shadow .1s, border-color .1s;}
+  .opt-key:hover{transform:translateY(-1px); box-shadow:0 3px 10px rgba(0,0,0,.07); border-color:#cfd5de;}
+  .opt-key:active{transform:scale(.96);}
+  .opt-key .ok-glyph{flex:none; width:26px; height:26px; border-radius:8px; display:flex; align-items:center;
+    justify-content:center; font-size:13px; font-weight:700; color:#fff;}
+  .opt-key .ok-txt{flex:1; min-width:0;}
+  .opt-key .ok-name{font-size:12.5px; font-weight:600; line-height:1.25;}
+  .opt-key .ok-cat{font-size:10px; color:var(--sub); margin-top:2px;}
+  .opt-key.locked{opacity:.5;}
+  .opt-key.absent{border-style:dashed; background:#fafbfc;}
+  .opt-key.absent .ok-glyph{background:#c8cdd6 !important;}
+  .opt-key.absent .ok-cat{color:#9aa1ad;}
+  .opt-key.flash{animation:flash .5s;}
+  .opt-key.more .ok-glyph{background:#8b92a0;}
+  .dock-cap{text-align:center; font-size:10px; color:var(--sub); letter-spacing:3px; margin-top:7px;}
+
+  /* 超出九格的项目 → 更多面板 */
+  #moreModal{position:fixed; inset:0; z-index:32; background:rgba(34,38,44,.35); display:flex;
+    align-items:flex-end; justify-content:center; padding:12px;}
+  #moreModal .sheet{background:var(--card); border:1px solid var(--line); border-radius:16px;
+    width:min(520px, 100%); max-height:min(60svh, 460px); display:flex; flex-direction:column;
+    padding:14px 16px; box-shadow:0 12px 40px rgba(0,0,0,.18);}
+  #moreModal .sheet header{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  #moreModal .sheet header b{letter-spacing:2px; font-size:15px;}
+  #moreModal .more-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; overflow-y:auto;}
+
+  /* ---------- 关注倾向（侧栏） ---------- */
+  .focus-list{display:flex; flex-direction:column; gap:9px;}
+  .focus-row .lab{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; margin-bottom:4px;}
+  .focus-row .lab b{font-weight:600;}
+  .focus-row .lab .n{font-size:13px; font-weight:700;}
+  .focus-row.zero{opacity:.5;}
+
+  /* ---------- 注视所得 · 主区结果流 ---------- */
+  .feed-panel{display:flex; flex-direction:column;}
+  .feed-wrap{overflow-y:auto; max-height:min(52vh, 560px); min-height:180px;}
 
   /* ---------- 结算浮层 ---------- */
   .overlay{position:fixed; inset:0; background:rgba(244,245,247,.92); display:flex; align-items:center; justify-content:center; z-index:35; padding:20px;}
@@ -158,10 +189,11 @@
 
   /* ---------- 触控与移动端适配 ---------- */
   .obj, .btn, button{touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+  .opt-key{touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
   body{min-height:100vh; min-height:100svh;}
   #memModal .sheet{max-height:min(72vh, 620px); max-height:min(72svh, 620px);}
   @media (max-width:640px){
-    :root{--dock-h:86px;}
+    :root{--dock-h:176px;}
     .screen{padding:16px 12px 30px;}
     #titleScreen h1{font-size:30px; letter-spacing:4px;}
     #titleScreen .rules{padding:14px 16px; font-size:13px; line-height:1.9;}
@@ -174,9 +206,9 @@
     .obj .name{font-size:12.5px;}
     .obj .cat{font-size:10px;}
     .dock-keys{gap:6px;}
-    .dock-key{padding:5px 4px 7px; border-radius:8px;}
-    .dock-key .lab{font-size:10.5px; gap:2px;}
-    .dock-key .lab .n{font-size:12px;}
+    .opt-key{padding:5px 7px; border-radius:10px; gap:6px;}
+    .opt-key .ok-glyph{width:23px; height:23px; font-size:12px;}
+    .opt-key .ok-name{font-size:11.5px;}
     .dock-cap{margin-top:4px;}
     #floatMem{width:52px; height:52px; font-size:11.5px; right:12px;}
     #toasts{top:10px; right:10px; gap:8px;}
@@ -196,13 +228,14 @@
 <div id="titleScreen" class="screen">
   <h1>人 生</h1>
   <div class="sub">
-    观察原型 · v0.5<br>
+    观察原型 · v0.6<br>
     人的一生从一开始就在不断改变。<br>
     你只需要盯着你想看的东西——你看到了其中的什么，将决定你成为什么样的人。
   </div>
   <div class="rules">
     <b>玩法</b><br>
-    · 点击房间里的任何事物，<b>注视</b>它，你看到的内容是随机的。<br>
+    · 点击下方<b>九宫格</b>里的任何事物，<b>注视</b>它，你看到的内容是随机的。<br>
+    · 格子放不下时会收进<b>「…」</b>，点开可以看见全部可注视的对象。<br>
     · 每个家庭都不一样：<b>父母的工作、在场率、收入</b>决定你能看见谁。<br>
     · 大人不在家时，你只能看见<b>他留下的痕迹</b>，那不等于了解他。<br>
     · 父母都不在的日子，会有<b>亲戚或保姆</b>来照看你——被谁抱起，感觉完全不同。<br>
@@ -218,7 +251,7 @@
   <header class="hud">
     <div class="day" id="hudDay">第 1 天 · 婴儿时期</div>
     <div class="acts" id="hudActs"></div>
-    <div class="hint">点击事物进行注视，你看到什么是随机的</div>
+    <div class="hint">点击下方九宫格注视，你看到什么是随机的</div>
   </header>
 
   <div class="layout">
@@ -251,14 +284,23 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" style="margin-bottom:16px;">
         <div class="panel-title">今天在家的人</div>
         <div class="care-list" id="careList"></div>
       </div>
+
+      <div class="card">
+        <div class="panel-title">关注倾向</div>
+        <div class="focus-list" id="focusList"></div>
+      </div>
     </div>
 
-    <!-- 右：房间 -->
-    <div class="room" id="room"></div>
+    <!-- 右：注视所得 · 结果流 -->
+    <div class="card feed-panel">
+      <div class="panel-title">这一生注视过的东西</div>
+      <div class="panel-sub" id="feedHint">点击下方九宫格注视，看到什么是随机的</div>
+      <div class="log-wrap feed-wrap" id="feed"></div>
+    </div>
   </div>
 </div>
 
@@ -292,11 +334,19 @@
   </div>
 </div>
 
-<!-- ============ 关注表 · 底部固定 Dock ============ -->
+<!-- ============ 注视选项 · 底部固定九宫格 ============ -->
 <div id="focusDock" class="hidden">
   <div class="dock-inner">
     <div class="dock-keys" id="dockKeys"></div>
-    <div class="dock-cap">关 注 倾 向</div>
+    <div class="dock-cap">注 视 选 项 · 点一格看一次</div>
+  </div>
+</div>
+
+<!-- ============ 更多注视对象（超出九格） ============ -->
+<div id="moreModal" class="hidden">
+  <div class="sheet">
+    <header><b>还可以注视 · 全部</b><button class="close" id="btnCloseMore">✕</button></header>
+    <div class="more-grid" id="moreGrid"></div>
   </div>
 </div>
 
@@ -629,54 +679,76 @@ function renderCareList(){
   }
 }
 
-/* 关注表 → 底部 Dock */
+/* 关注倾向 → 侧栏 */
 function renderFocusDock(){
-  const wrap = $('#dockKeys');
+  const wrap = $('#focusList');
   wrap.innerHTML = '';
   const max = Math.max(1, ...Object.values(G.focus));
   for(const k of Object.keys(CATS)){
     const c = CATS[k];
     const v = G.focus[k];
-    const key = document.createElement('div');
-    key.className = 'dock-key' + (v === 0 ? ' zero':'');
-    key.innerHTML =
+    const row = document.createElement('div');
+    row.className = 'focus-row' + (v === 0 ? ' zero':'');
+    row.innerHTML =
       '<div class="lab"><b>'+c.name+'</b><span class="n" style="color:'+c.color+'">'+v+'</span></div>'+
       '<div class="bar"><i style="width:'+(v/max*100)+'%;background:'+c.color+'"></i></div>';
-    wrap.appendChild(key);
+    wrap.appendChild(row);
   }
 }
 
 function renderRoom(){
-  const room = $('#room');
-  room.innerHTML = '';
-  for(const o of OBJECTS){
-    const locked = o.unlockGrowth && G.growth < o.unlockGrowth;
-    const gone = o.parent && !G.present[o.parent];
-    const el = document.createElement('div');
-    el.className = 'obj' + (locked ? ' locked':'') + (gone ? ' absent':'');
-    el.dataset.id = o.id;
-    const c = CATS[o.cat];
-    el.innerHTML =
-      '<div class="glyph" style="background:'+c.color+'">'+o.glyph+'</div>'+
-      '<div class="name">'+o.name+'</div>'+
-      '<div class="cat">'+(locked?'？':(gone?'不在家':c.name))+'</div>';
-    el.addEventListener('click', () => observe(o, el));
-    room.appendChild(el);
-  }
-  /* 在场照看者作为可注视对象追加在末尾 */
-  for(const carer of G.todayCarers){
-    const el = document.createElement('div');
-    el.className = 'obj';
-    el.dataset.id = 'care_'+carer.type;
-    const c = CATS[carer.cat];
-    el.innerHTML =
-      '<div class="glyph" style="background:'+c.color+'">'+carer.glyph+'</div>'+
-      '<div class="name">'+carer.name+'</div>'+
-      '<div class="cat">'+c.name+'</div>';
-    el.addEventListener('click', () => observeCarer(carer, el));
-    room.appendChild(el);
+  const wrap = $('#dockKeys');
+  wrap.innerHTML = '';
+  const opts = optionList();
+  G._opts = opts;
+  const showMore = opts.length > 9;
+  const shown = showMore ? opts.slice(0,8) : opts;
+  for(const o of shown) wrap.appendChild(makeKey(o));
+  if(showMore){
+    const more = document.createElement('div');
+    more.className = 'opt-key more';
+    more.innerHTML = '<div class="ok-glyph" style="background:#8b92a0">…</div><div class="ok-txt"><div class="ok-name">更多</div><div class="ok-cat">'+(opts.length-8)+' 项</div></div>';
+    more.addEventListener('click', openMoreModal);
+    wrap.appendChild(more);
   }
 }
+
+function optionList(){
+  const opts = [];
+  for(const o of OBJECTS){
+    opts.push({ kind:'obj', ref:o, name:o.name, glyph:o.glyph, cat:o.cat,
+      locked: !!(o.unlockGrowth && G.growth < o.unlockGrowth),
+      gone: !!(o.parent && !G.present[o.parent]) });
+  }
+  for(const c of G.todayCarers){
+    opts.push({ kind:'carer', ref:c, name:c.name, glyph:c.glyph, cat:c.cat, locked:false, gone:false });
+  }
+  return opts;
+}
+
+function makeKey(o){
+  const el = document.createElement('div');
+  el.className = 'opt-key' + (o.locked ? ' locked':'') + (o.gone ? ' absent':'');
+  const c = CATS[o.cat];
+  const catLab = o.locked ? '？' : (o.gone ? '不在家' : c.name);
+  el.innerHTML =
+    '<div class="ok-glyph" style="background:'+c.color+'">'+o.glyph+'</div>'+
+    '<div class="ok-txt"><div class="ok-name">'+o.name+'</div><div class="ok-cat">'+catLab+'</div></div>';
+  el.addEventListener('click', () => {
+    if(o.kind === 'carer') observeCarer(o.ref, el);
+    else observe(o.ref, el);
+    closeMoreModal();
+  });
+  return el;
+}
+
+function openMoreModal(){
+  const grid = $('#moreGrid');
+  grid.innerHTML = '';
+  for(const o of (G._opts||[]).slice(8)) grid.appendChild(makeKey(o));
+  $('#moreModal').classList.remove('hidden');
+}
+function closeMoreModal(){ const m=$('#moreModal'); if(m) m.classList.add('hidden'); }
 
 function renderLog(target, mems){
   const box = typeof target === 'string' ? $(target) : target;
@@ -735,6 +807,7 @@ function renderFloatCnt(){
 
 function renderAll(){
   renderHud(); renderFamily(); renderCareList(); renderFocusDock(); renderFloatCnt();
+  renderLog('#feed', G.mem);
 }
 
 /* ================= 核心逻辑 ================= */
@@ -956,6 +1029,7 @@ function finish(){
   renderLog('#endMem', G.mem);
 
   $('#toasts').querySelectorAll('.toast').forEach(t => t.remove());
+  closeMoreModal();
   $('#focusDock').classList.add('hidden');
   $('#floatMem').classList.add('hidden');
   $('#titleScreen').classList.add('hidden');
@@ -978,10 +1052,14 @@ $('#floatMem').addEventListener('click', openMemModal);
 $('#btnCloseMem').addEventListener('click', closeMemModal);
 $('#memModal').addEventListener('click', e => { if(e.target === $('#memModal')) closeMemModal(); });
 
+$('#btnCloseMore').addEventListener('click', closeMoreModal);
+$('#moreModal').addEventListener('click', e => { if(e.target === $('#moreModal')) closeMoreModal(); });
+
 /* ================= 流程 ================= */
 
 function startGame(){
   newGame();
+  closeMoreModal();
   $('#titleScreen').classList.add('hidden');
   $('#endScreen').classList.add('hidden');
   $('#gameScreen').classList.remove('hidden');
