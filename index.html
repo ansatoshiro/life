@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人生 · 观察原型 v0.5</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --ink:#22262c; --sub:#6b7280; --line:#e5e7eb;
+    --c-ren:#e07a5f; --c-li:#3d7ea6; --c-zi:#6a994e; --c-wo:#9c6ade; --c-shi:#8d99ae; --c-jie:#c65f85;
+    --r:14px; --dock-h:92px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    min-height:100vh;
+    padding-bottom:calc(var(--dock-h) + 16px);
+  }
+  button{font-family:inherit; cursor:pointer;}
+  .hidden{display:none !important;}
+
+  /* ---------- 通用 ---------- */
+  .screen{max-width:1180px; margin:0 auto; padding:24px 20px 40px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px;}
+  .tag{display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; background:#eef1f5; color:var(--sub);}
+
+  /* ---------- 标题页 ---------- */
+  #titleScreen{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:80vh; text-align:center; gap:18px;}
+  #titleScreen h1{font-size:40px; letter-spacing:6px;}
+  #titleScreen .sub{color:var(--sub); font-size:15px; line-height:1.9; max-width:520px;}
+  #titleScreen .rules{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 22px; max-width:520px; text-align:left; font-size:14px; color:var(--sub); line-height:2;}
+  #titleScreen .rules b{color:var(--ink); font-weight:600;}
+  .btn{border:none; border-radius:12px; padding:13px 42px; font-size:17px; background:var(--ink); color:#fff; letter-spacing:2px; transition:transform .12s, opacity .12s;}
+  .btn:hover{transform:translateY(-1px); opacity:.92;}
+  .btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--line);}
+
+  /* ---------- 游戏页 ---------- */
+  header.hud{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px;}
+  header.hud .day{font-size:18px; font-weight:600;}
+  header.hud .acts{display:flex; gap:6px; align-items:center;}
+  header.hud .dot{width:12px; height:12px; border-radius:50%; background:#d7dbe2;}
+  header.hud .dot.on{background:var(--ink);}
+  header.hud .hint{font-size:12px; color:var(--sub);}
+
+  .layout{display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start;}
+  @media (max-width:980px){ .layout{grid-template-columns:1fr;} }
+
+  .panel-title{font-size:13px; font-weight:600; color:var(--sub); letter-spacing:2px; text-align:center; margin-bottom:12px; border:1px solid var(--line); border-radius:999px; padding:4px 0;}
+  .panel-sub{font-size:11px; color:var(--sub); text-align:center; margin:-6px 0 10px;}
+
+  /* 夫妻状态面板（按草图排布） */
+  .fam-row{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;}
+  .fam-cell{border:1px solid var(--line); border-radius:10px; padding:8px 10px; text-align:center;}
+  .fam-cell.full{grid-column:1 / -1;}
+  .fam-cell .k{font-size:12px; color:var(--sub);}
+  .fam-cell .v{font-size:14px; font-weight:600; margin-top:3px;}
+  .fam-cell.gone{background:#f6f7f9; color:#b3b9c4;}
+  .fam-cell.gone .v{color:#9aa1ad;}
+  .know{margin-top:5px;}
+  .know .kl{font-size:10px; color:var(--sub); display:flex; justify-content:space-between;}
+  .know .bar{height:5px;}
+
+  /* 照看者 */
+  .care-list{display:flex; flex-direction:column; gap:6px;}
+  .care-item{border:1px solid var(--line); border-radius:10px; padding:6px 10px; font-size:12px; display:flex; justify-content:space-between; align-items:center;}
+  .care-item.off{background:#f6f7f9; color:#9aa1ad;}
+  .care-item .cn{font-weight:600; font-size:13px;}
+  .care-none{font-size:12px; color:var(--sub); text-align:center; padding:4px 0;}
+
+  .bar{height:8px; background:#eceef2; border-radius:999px; overflow:hidden;}
+  .bar > i{display:block; height:100%; border-radius:999px; width:0%; transition:width .35s;}
+
+  /* 房间 */
+  .room{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .obj{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:14px 10px 12px; text-align:center; user-select:none; transition:transform .12s, box-shadow .12s, border-color .12s;}
+  .obj:hover{transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,.07); border-color:#cfd5de;}
+  .obj:active{transform:scale(.97);}
+  .obj .glyph{width:52px; height:52px; border-radius:14px; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; color:#fff;}
+  .obj .name{font-size:14px; font-weight:600;}
+  .obj .cat{font-size:11px; color:var(--sub); margin-top:3px;}
+  .obj.locked{opacity:.55;}
+  .obj.absent{border-style:dashed; background:#fafbfc;}
+  .obj.absent .glyph{background:#c8cdd6 !important;}
+  .obj.absent .cat{color:#9aa1ad;}
+  .obj.flash{animation:flash .5s;}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(34,38,44,.35);}100%{box-shadow:0 0 0 14px rgba(34,38,44,0);}}
+
+  /* ---------- 记忆碎片提示（toast） ---------- */
+  #toasts{position:fixed; top:16px; right:16px; z-index:30; display:flex; flex-direction:column; gap:10px; width:min(340px, calc(100vw - 32px)); pointer-events:none;}
+  .toast{background:rgba(255,255,255,.97); border:1px solid var(--line); border-left:4px solid var(--ink); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.7; box-shadow:0 6px 24px rgba(0,0,0,.10); opacity:0; transform:translateX(24px); transition:opacity .4s, transform .4s; pointer-events:auto;}
+  .toast.show{opacity:1; transform:translateX(0);}
+  .toast.fadeout{opacity:0; transform:translateX(24px);}
+  .toast .who{font-size:11px; color:var(--sub); margin-bottom:2px; display:flex; align-items:center; gap:6px;}
+  .toast .irrelevant{font-size:10px; color:var(--c-shi); border:1px solid currentColor; border-radius:999px; padding:0 6px;}
+  .toast.event{border-left-color:#f2b64c;}
+  .toast.grow{border-left-color:var(--c-wo);}
+  .toast.absent{border-left-color:#c8cdd6;}
+  .toast.absent .irrelevant{color:#9aa1ad;}
+  .toast.hijack{border-left-color:var(--c-jie);}
+  .toast.hijack .who{color:var(--c-jie);}
+  .toast.hijack .irrelevant{color:var(--c-jie);}
+
+  /* 悬浮窗口按钮 */
+  #floatMem{position:fixed; right:18px; bottom:calc(var(--dock-h) + 18px); z-index:29; width:58px; height:58px; border-radius:50%; border:1px solid var(--line); background:var(--card); box-shadow:0 6px 20px rgba(0,0,0,.12); font-size:13px; line-height:1.15; color:var(--ink); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; transition:transform .12s;}
+  #floatMem:hover{transform:translateY(-2px);}
+  #floatMem .cnt{font-size:11px; font-weight:700; color:var(--c-jie);}
+
+  /* 完整记忆浮层 */
+  #memModal{position:fixed; inset:0; z-index:31; background:rgba(34,38,44,.35); display:flex; align-items:flex-end; justify-content:flex-end; padding:16px;}
+  #memModal .sheet{background:var(--card); border:1px solid var(--line); border-radius:16px; width:min(420px, 100%); max-height:min(72vh, 620px); display:flex; flex-direction:column; padding:14px 16px; box-shadow:0 12px 40px rgba(0,0,0,.18);}
+  #memModal .sheet header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  #memModal .sheet header b{letter-spacing:2px; font-size:15px;}
+  #memModal .close{border:1px solid var(--line); background:#fff; border-radius:999px; width:28px; height:28px; font-size:14px; color:var(--sub);}
+  .log-wrap{overflow-y:auto;}
+  #memModal .log-wrap{flex:1;}
+
+  .mem{border-left:3px solid var(--line); padding:6px 0 6px 10px; margin-bottom:10px; font-size:13px; line-height:1.7;}
+  .mem .who{font-size:11px; color:var(--sub); margin-bottom:2px;}
+  .mem .irrelevant{display:inline-block; font-size:10px; color:var(--c-shi); border:1px solid currentColor; border-radius:999px; padding:0 6px; margin-left:6px;}
+  .mem.event{border-left-color:#f2b64c;}
+  .mem.grow{border-left-color:var(--c-wo);}
+  .mem.absent{border-left-style:dashed; border-left-color:#c8cdd6; color:#8b92a0;}
+  .mem.absent .irrelevant{color:#9aa1ad;}
+  .mem.hijack{border-left-color:var(--c-jie);}
+  .mem.hijack .who{color:var(--c-jie);}
+
+  /* ---------- 关注表 · 底部固定 Dock（九宫格键盘式） ---------- */
+  #focusDock{position:fixed; left:0; right:0; bottom:0; z-index:28; height:var(--dock-h);
+    background:rgba(244,245,247,.94); backdrop-filter:blur(10px); border-top:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; padding:10px 12px;}
+  .dock-inner{width:100%; max-width:1180px;}
+  .dock-keys{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
+  .dock-key{background:var(--card); border:1px solid var(--line); border-bottom-width:3px; border-radius:10px; padding:6px 8px 8px; text-align:center;}
+  .dock-key .lab{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; margin-bottom:5px;}
+  .dock-key .lab b{font-weight:600;}
+  .dock-key .lab .n{font-size:13px; font-weight:700;}
+  .dock-key .bar{height:6px;}
+  .dock-key.zero{opacity:.55;}
+  .dock-cap{text-align:center; font-size:10px; color:var(--sub); letter-spacing:3px; margin-top:6px;}
+
+  /* ---------- 结算浮层 ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(244,245,247,.92); display:flex; align-items:center; justify-content:center; z-index:35; padding:20px;}
+  .overlay .box{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:30px 34px; max-width:560px; width:100%; text-align:center;}
+  .overlay h2{font-size:22px; margin-bottom:14px; letter-spacing:3px;}
+  .overlay p{font-size:14px; color:var(--sub); line-height:2; text-align:left;}
+  .overlay .center{text-align:center;}
+
+  /* ---------- 结局页 ---------- */
+  #endScreen .persona{border-radius:var(--r); padding:20px; margin-bottom:14px; color:#fff;}
+  #endScreen .persona h3{font-size:20px; letter-spacing:3px; margin-bottom:8px;}
+  #endScreen .persona p{font-size:14px; line-height:2; opacity:.95;}
+  #endScreen .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0;}
+  @media (max-width:640px){ #endScreen .stats{grid-template-columns:repeat(2,1fr);} }
+  #endScreen .stat{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center;}
+  #endScreen .stat .n{font-size:22px; font-weight:700;}
+  #endScreen .stat .k{font-size:12px; color:var(--sub); margin-top:2px;}
+
+  /* ---------- 触控与移动端适配 ---------- */
+  .obj, .btn, button{touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+  body{min-height:100vh; min-height:100svh;}
+  #memModal .sheet{max-height:min(72vh, 620px); max-height:min(72svh, 620px);}
+  @media (max-width:640px){
+    :root{--dock-h:86px;}
+    .screen{padding:16px 12px 30px;}
+    #titleScreen h1{font-size:30px; letter-spacing:4px;}
+    #titleScreen .rules{padding:14px 16px; font-size:13px; line-height:1.9;}
+    .btn{width:100%; max-width:320px; padding:14px 0;}
+    header.hud .day{font-size:16px;}
+    header.hud .hint{display:none;}
+    .room{gap:8px;}
+    .obj{padding:10px 6px 9px;}
+    .obj .glyph{width:42px; height:42px; border-radius:12px; font-size:18px; margin-bottom:6px;}
+    .obj .name{font-size:12.5px;}
+    .obj .cat{font-size:10px;}
+    .dock-keys{gap:6px;}
+    .dock-key{padding:5px 4px 7px; border-radius:8px;}
+    .dock-key .lab{font-size:10.5px; gap:2px;}
+    .dock-key .lab .n{font-size:12px;}
+    .dock-cap{margin-top:4px;}
+    #floatMem{width:52px; height:52px; font-size:11.5px; right:12px;}
+    #toasts{top:10px; right:10px; gap:8px;}
+    .toast{font-size:12.5px; padding:9px 10px;}
+    #memModal{padding:10px;}
+    .overlay .box{padding:22px 18px;}
+    .overlay h2{font-size:19px;}
+    .overlay p{font-size:13px; line-height:1.9;}
+    #endScreen .persona{padding:16px;}
+    #endScreen .persona h3{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 标题页 ============ -->
+<div id="titleScreen" class="screen">
+  <h1>人 生</h1>
+  <div class="sub">
+    观察原型 · v0.5<br>
+    人的一生从一开始就在不断改变。<br>
+    你只需要盯着你想看的东西——你看到了其中的什么，将决定你成为什么样的人。
+  </div>
+  <div class="rules">
+    <b>玩法</b><br>
+    · 点击房间里的任何事物，<b>注视</b>它，你看到的内容是随机的。<br>
+    · 每个家庭都不一样：<b>父母的工作、在场率、收入</b>决定你能看见谁。<br>
+    · 大人不在家时，你只能看见<b>他留下的痕迹</b>，那不等于了解他。<br>
+    · 父母都不在的日子，会有<b>亲戚或保姆</b>来照看你——被谁抱起，感觉完全不同。<br>
+    · 你随时可能被<b>一把抱起</b>——婴儿的身不由己，从注视开始。<br>
+    · 记忆碎片会<b>短暂浮出后消失</b>，想回看就点开右侧的<b>悬浮窗</b>。<br>
+    · 原型覆盖 <b>3 天 × 每天 6 次注视</b>，结局按你的<b>关注倾向</b>评定。
+  </div>
+  <button class="btn" id="btnStart">开 始</button>
+</div>
+
+<!-- ============ 游戏页 ============ -->
+<div id="gameScreen" class="screen hidden">
+  <header class="hud">
+    <div class="day" id="hudDay">第 1 天 · 婴儿时期</div>
+    <div class="acts" id="hudActs"></div>
+    <div class="hint">点击事物进行注视，你看到什么是随机的</div>
+  </header>
+
+  <div class="layout">
+    <!-- 左：家庭 -->
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="panel-title">夫妻状态</div>
+        <div class="panel-sub" id="famTemplate"></div>
+        <div class="fam-row">
+          <div class="fam-cell" id="cellFather"><div class="k">父</div><div class="v" id="famFather">—</div>
+            <div class="know"><div class="kl"><span>了解</span><span id="knowFNum">0</span></div><div class="bar"><i id="knowFBar" style="background:var(--c-ren)"></i></div></div>
+          </div>
+          <div class="fam-cell" id="cellMother"><div class="k">母</div><div class="v" id="famMother">—</div>
+            <div class="know"><div class="kl"><span>了解</span><span id="knowMNum">0</span></div><div class="bar"><i id="knowMBar" style="background:var(--c-jie)"></i></div></div>
+          </div>
+        </div>
+        <div class="fam-row">
+          <div class="fam-cell"><div class="k">收入</div><div class="v" id="famIncomeF">—</div></div>
+          <div class="fam-cell"><div class="k">收入</div><div class="v" id="famIncomeM">—</div></div>
+        </div>
+        <div class="fam-row">
+          <div class="fam-cell full"><div class="k">养育资金（按合计收入 12%）</div><div class="v" id="famRaising">—</div></div>
+        </div>
+        <div class="fam-row">
+          <div class="fam-cell"><div class="k">宠物</div><div class="v" id="famPet">—</div></div>
+          <div class="fam-cell"><div class="k">花草</div><div class="v" id="famPlant">—</div></div>
+        </div>
+        <div class="fam-row">
+          <div class="fam-cell full"><div class="k">婴儿状态</div><div class="v" id="famBaby">—</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="panel-title">今天在家的人</div>
+        <div class="care-list" id="careList"></div>
+      </div>
+    </div>
+
+    <!-- 右：房间 -->
+    <div class="room" id="room"></div>
+  </div>
+</div>
+
+<!-- ============ 结局页 ============ -->
+<div id="endScreen" class="screen hidden">
+  <div style="text-align:center; margin-bottom:18px;">
+    <h1 style="font-size:30px; letter-spacing:5px;">意识成形</h1>
+    <div class="tag" id="endFamLine"></div>
+  </div>
+  <div id="personas"></div>
+  <div class="stats" id="endStats"></div>
+  <div class="card">
+    <div class="panel-title">这一生注视过的东西 · 完整记忆</div>
+    <div class="log-wrap" id="endMem" style="max-height:340px;"></div>
+  </div>
+  <div style="text-align:center; margin-top:20px; display:flex; gap:12px; justify-content:center;">
+    <button class="btn ghost" id="btnRestart">重启人生（新家庭）</button>
+    <button class="btn" id="btnHome">回到标题</button>
+  </div>
+</div>
+
+<!-- ============ 记忆碎片 toast 区 ============ -->
+<div id="toasts"></div>
+
+<!-- ============ 悬浮窗：完整记忆 ============ -->
+<button id="floatMem" class="hidden">记忆<br>碎片<span class="cnt" id="floatCnt">0</span></button>
+<div id="memModal" class="hidden">
+  <div class="sheet">
+    <header><b>记忆碎片 · 全部</b><button class="close" id="btnCloseMem">✕</button></header>
+    <div class="log-wrap" id="fullMem"></div>
+  </div>
+</div>
+
+<!-- ============ 关注表 · 底部固定 Dock ============ -->
+<div id="focusDock" class="hidden">
+  <div class="dock-inner">
+    <div class="dock-keys" id="dockKeys"></div>
+    <div class="dock-cap">关 注 倾 向</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ================= 数据 ================= */
+
+const CATS = {
+  '人': { name:'对人',      color:'var(--c-ren)' },
+  '理': { name:'对事理',    color:'var(--c-li)'  },
+  '自然': { name:'对自然',  color:'var(--c-zi)'  },
+  '自己': { name:'对自己',  color:'var(--c-wo)'  },
+  '世界': { name:'对远处',  color:'var(--c-shi)' }
+};
+
+/* —— 现实家庭模板：工作 / 月收入区间 / 在场率 / 照看者配置 —— */
+const FAMILY_TEMPLATES = [
+  { name:'双薪普通型',
+    father:{ jobs:['公司职员','电焊工','菜市场摊主','货车司机'],      income:[4000,6500],  presence:0.65 },
+    mother:{ jobs:['护士','超市收银','面馆帮厨','幼儿园老师'],        income:[3000,5200],  presence:0.70 },
+    careOpts:[ {type:'grandma',p:0.5}, {type:'aunt',p:0.3}, {type:'none',p:0.2} ] },
+  { name:'单薪忙碌型',
+    father:{ jobs:['长途货车司机','夜班保安','销售'],                 income:[5500,9000],  presence:0.20 },
+    mother:{ jobs:['全职主妇'],                                      income:[0,0],        presence:1.00 },
+    careOpts:[ {type:'grandma',p:0.6}, {type:'neighbor',p:0.25}, {type:'none',p:0.15} ] },
+  { name:'小本经营型',
+    father:{ jobs:['开小卖部','修自行车的','自家面馆'],               income:[4500,8000],  presence:0.50 },
+    mother:{ jobs:['店里帮忙的老板娘','看店的'],                     income:[3000,5000],  presence:0.55 },
+    careOpts:[ {type:'uncle',p:0.4}, {type:'aunt',p:0.3}, {type:'neighbor',p:0.15}, {type:'none',p:0.15} ] },
+  { name:'拮据打工型',
+    father:{ jobs:['夜班保安','工地零工','送外卖'],                   income:[2100,3300],  presence:0.35 },
+    mother:{ jobs:['保洁员','宿管','钟点工'],                        income:[1600,2900],  presence:0.45 },
+    careOpts:[ {type:'sister',p:0.45}, {type:'helper',p:0.35}, {type:'grandpa',p:0.2}, {type:'none',p:0.0} ] }
+];
+
+/* —— 照看者类型定义 —— */
+const CARE_TYPES = {
+  grandma:{ name:'奶奶', glyph:'奶', cat:'人',
+    pickTexts:[
+      '她的手粗糙，但托住你后脑勺的那一小块掌心是软的。',
+      '她哼的歌和母亲不一样，调子更旧，像从很远的地方带来的。',
+      '她总怕你冷，把被子又掖了一层。热一点，但她的手很安心。' ],
+    hijackText:'奶奶把你抱起来，嘴里念叨着"乖乖不哭"。她的怀抱有一股樟脑丸和太阳混在一起的味道。' },
+  grandpa:{ name:'爷爷', glyph:'爷', cat:'理',
+    pickTexts:[
+      '他把你架在膝盖上，让你听座钟的滴答声。他说这是"时间的脚步"。',
+      '他不怎么说话，但你一哼唧，他就把你举高半寸，刚好够你看见吊扇。' ],
+    hijackText:'爷爷把你捞起来放在膝头。视野变高了，你能看见大人的桌子了——原来他们的世界是这样的。' },
+  aunt:{ name:'小姨', glyph:'姨', cat:'人',
+    pickTexts:[
+      '她教你做鬼脸，被母亲撞见后两个人都笑。她比母亲更像朋友。',
+      '她身上有好闻的粉味，举你的时候力气大得吓人，你喜欢。' ],
+    hijackText:'小姨一把将你抱起，转了个圈："哎哟我们小宝最乖了。"世界在你眼前晃成一片彩色。' },
+  uncle:{ name:'舅舅', glyph:'舅', cat:'自己',
+    pickTexts:[
+      '他把胡茬凑过来扎你的脸，看你蹬腿大笑，他自己笑得更大声。',
+      '他逗你的方式很笨，但你记住了：不是所有大人都是安静的。' ],
+    hijackText:'舅舅把你扛上肩头。你从来没这么高过——房梁、灯、所有人的头顶，全是新的。' },
+  helper:{ name:'保姆阿姨', glyph:'帮', cat:'理',
+    pickTexts:[
+      '她动作很麻利，喂奶换尿布都像在完成工序。准确，但不唱歌。',
+      '她也会哄你，只是哄之前会先看一眼钟。你在学一种新的节奏。' ],
+    hijackText:'保姆阿姨把你抱起来轻拍两下，手法标准得像教程。暖意是真的，程式化也是真的。' },
+  neighbor:{ name:'隔壁阿姨', glyph:'邻', cat:'世界',
+    pickTexts:[
+      '她隔着门缝塞进来一把水果糖，然后弯腰捏捏你的脸就走。',
+      '她和母亲说话时笑声很大。你记住了这种不属于家里的声音。' ],
+    hijackText:'隔壁阿姨顺手把你抱起来应了个门。陌生人的怀抱有点僵，但你闻到了外面世界的味道。' },
+  sister:{ name:'姐姐', glyph:'姐', cat:'自然',
+    pickTexts:[
+      '她把你当布娃娃抱，姿势全错，但你意外地不讨厌。',
+      '她偷偷给你看她攒的贴纸，拉钩不许告诉妈妈。你有了第一个秘密。' ],
+    hijackText:'姐姐连拖带抱把你弄起来，你们一起倒在凉席上笑。这不像被照顾，像被陪伴。' }
+};
+
+const PETS   = ['狸花猫','橘猫','小黄狗','鹦鹉','没养'];
+const PLANTS = ['龟背竹','绿萝','仙人掌','吊兰','没养'];
+const BABY_MOODS = [
+  { text:'醒着，到处看' },
+  { text:'睡着，偶尔蹬腿' },
+  { text:'哼唧，需要人抱', fussy:true },
+  { text:'盯着声音的方向，有点闹', fussy:true },
+  { text:'心情不错，手舞足蹈' }
+];
+
+const PER_DAY = 6, TOTAL_DAYS = 3;
+
+/* 父母观察池：minKnow = 解锁所需的熟悉度（深层情绪碎片） */
+const OBJECTS = [
+  { id:'father', name:'父亲', glyph:'父', cat:'人', parent:'father', pool:[
+      { text:'他回来得很晚。放下东西的第一件事，是先看你一眼。' },
+      { text:'你看到墙上的影子抬手挠了挠头。原来累的时候，大人是这个动作。' },
+      { minGrowth:1, text:'他在打电话，声音压得很低。你听不懂内容，但听懂了那种着急。' },
+      { minGrowth:2, text:'他抱着你，忽然笨拙地晃起身体。你在他怀里学会了第一种节奏。' },
+      { minKnow:4, deep:true, text:'他把你举高，胡茬扎到你。他笑得比你还大声，像做成了什么了不起的事。这样的时刻，一只手数得过来。' }
+  ], absentPool:[
+      { text:'门口少了一双鞋。剩下的那一排里，有一双很久没被穿过。' },
+      { text:'椅子上搭着他的外套。袖子垂下来，晃都没晃一下。' },
+      { text:'他的杯子还在桌上，水位没有变过。' },
+      { text:'你盯着门看了很久。门没有开过。' }
+  ]},
+  { id:'mother', name:'母亲', glyph:'母', cat:'人', parent:'mother', pool:[
+      { text:'她一边哼歌一边收拾。旋律你听不懂，但四肢放松了下来。' },
+      { text:'她手指凉凉的，擦过你的额头。你把这种感觉记住了。' },
+      { minGrowth:1, text:'她指着东西一个一个地说名字。你还不会说话，但有什么门在里面打开了。' },
+      { minGrowth:2, text:'她跟父亲低声商量学费和房租。数字你不懂，"不容易"三个字你懂了。' },
+      { minKnow:3, deep:true, text:'你以为她睡了，其实她坐在床边看了你很久。她什么都没想——她只是终于可以什么都不想。' },
+      { minKnow:4, deep:true, text:'她跟你说话时提到过"以前"。以前的她是什么样子你从没见过，但你记住了那个语气里的一点光、一点灰。' }
+  ], absentPool:[
+      { text:'灶台是凉的，桌布压着一只碗。家里安静得像一个人在等。' },
+      { text:'她的拖鞋不在老位置。你盯着门口，门口什么都没有。' },
+      { text:'阳台上晾着没收的衣服，在风里慢慢晃。' }
+  ]},
+  { id:'box', name:'箱子', glyph:'箱', cat:'理', pool:[
+      { text:'你试图抓住箱子角的绳头。手不太准，但你没有放弃。' },
+      { text:'箱子被挪开又放回来，每次都在同一个位置。你先学会了"它还在"这件事。' },
+      { minGrowth:2, text:'里面是旧照片。那些脸你不认识，可他们笑起来的样子，你在镜子里见过。' }
+  ]},
+  { id:'light', name:'顶灯', glyph:'灯', cat:'理', pool:[
+      { text:'灯不刺眼。你盯了很久，看到灰尘在光里浮着。一束光里面也有一个世界。' },
+      { text:'你发现它每晚都亮。它不休息，你休息。' },
+      { minGrowth:1, text:'你想知道光能到多远。它到窗帘就停了——出不了这个房间，但够了。' }
+  ]},
+  { id:'window', name:'窗户', glyph:'窗', cat:'世界', irrelevant:true, pool:[
+      { text:'楼下有人在给新开的店搬货架。跟你无关。' },
+      { text:'远处一排伞在雨里移动，你这边是干的。' },
+      { text:'外卖员骑车掠过，风翻开路边一页报纸。' },
+      { text:'你好像听见救护车的声音。很远，有人今晚很急。' },
+      { text:'对面楼有一扇窗一直亮着。住在里面的人是谁，你这辈子都不会知道。' }
+  ]},
+  { id:'plant', name:'盆栽', glyph:'植', cat:'自然', favor:'plant', pool:[
+      { text:'你碰了碰叶子。它晃了一下，你的心跳跟着慢了下来。' },
+      { text:'光透过叶子，变成绿色落在你的手背上。' },
+      { minFavor:3, text:'冒新芽了。它长出来时一点声音都没有，你是第一个发现的人。' }
+  ]},
+  { id:'pet', name:'宠物', glyph:'宠', cat:'自然', favor:'pet', pool:[
+      { text:'它忽然抬头看了你一眼，又趴下了。看来它认得你。' },
+      { text:'它追着一小束光跑，跑得很卖力，位置没有变。' },
+      { needsPet:true, minFavor:3, text:'它凑过来贴住你的手脚。暖意顺着小腿爬上来。你和第一个朋友认识了。' },
+      { noPet:true, text:'家里没有养宠物。窗台上偶尔落一只鸟，看一会儿就飞走了。' }
+  ]},
+  { id:'bed', name:'床', glyph:'床', cat:'自己', pool:[
+      { text:'你感到被子。软的、暖的，暖的边界是"你"。' },
+      { text:'你蹬腿，整张床都有回应。你第一次知道：你可以让事情发生变化。' },
+      { minGrowth:1, text:'半夜醒来，房间里很安静。黑暗里你确认了一件事——你一直在。' }
+  ]},
+  { id:'mirror', name:'镜子', glyph:'镜', cat:'自己', unlockGrowth:2, lockedText:'镜子里也有一个小人。你还不知道那是谁。', pool:[
+      { text:'这次你知道了：那是你。你抬手，他先你一步抬手。' },
+      { text:'你对他笑，他也对你笑。你第一次明白"有趣"可以对自己发生。' }
+  ]}
+];
+
+/* —— 抱起干预：父母视角文本池 —— */
+const HIJACK_SELF = [
+  '你正看得出神，一双手臂从背后把你整个兜了起来。视野忽然升高——原来房间的全貌是这样的。',
+  '刚要看到的东西变得很远。现在全世界只剩下一颗心跳，隔着几层布料，咚、咚、咚。',
+  '你哼唧到一半就被抱起来了。大人总是这样：在你还没来得及决定之前，就替你决定了。',
+  '被抱起来的一瞬间你有点生气。这股暖意涌上来之后，你把生气这件事忘了。'
+];
+const HIJACK_TO_OTHER = {
+  father:'抱着你的是母亲。她把你凑近父亲："看，谁回来了。"他的脸在你眼前放大，你伸手碰了他的鼻子。',
+  mother:'抱着你的是父亲。他把你举到母亲面前邀功似的晃，母亲说：别闹，孩子该睡了。'
+};
+const HIJACK_NONE = [
+  '你哼唧了很久。没有人抱起你。后来你抓着箱子的绳头，自己慢慢睡着了。',
+  '你哭了两声，只有窗缝的风应了一下。你学会了把剩下的哭声咽回去。'
+];
+
+const EVENTS = [
+  { text:'父亲今晚加班，家里安静得能听到冰箱的声音。', fx:{ raising:+150 } },
+  { text:'母亲翻出了婴儿衣物，和送来的邻居讨价还价，最后省下一笔。', fx:{ raising:+100 } },
+  { text:'宠物把杯子碰翻了。水渍在桌上摊开，像一小片湖。', fx:{ } },
+  { text:'阳台上的花草被浇过水，叶尖挂着亮晶晶的一点。', fx:{ } },
+  { minGrowth:1, text:'邻居抱来一箱旧书，里面有几本画册。你翻不动，但你看了很久颜色。', fx:{ ren:+1 } },
+  { minGrowth:1, text:'亲戚送来一袋水果。家里来了很多人，所有声音都朝你涌过来。', fx:{ } },
+  { minGrowth:2, text:'父母教你叫了第一声"妈妈"。整间屋子亮了起来。', fx:{ ren:+2, grow:true } }
+];
+
+const PERSONA = {
+  '人':   { title:'读懂人的人', color:'var(--c-ren)', text:'你从小观察人。后来你很容易听出语气的颜色、眼神的躲闪，并且很难假装没看见。这到底是天赋还是负担，取决于你多温柔地使用它。' },
+  '理':   { title:'追问为什么的人', color:'var(--c-li)', text:'你从小琢磨东西。灯、箱子、光里的灰，在你眼里都有个"为什么"在后面。世界对你而言没有多少秘密，但你也更不容易被哄开心。' },
+  '自然': { title:'贴着活物长大的人', color:'var(--c-zi)', text:'你记得叶子的手感、宠物看你的那一刻。以后别人问一个东西"有什么用"，你会先问它"是什么感觉"。' },
+  '自己': { title:'认识自己的人', color:'var(--c-wo)', text:'你从被子温热的边界开始认识"你"，镜子里的另一个你成了你的第一个朋友。你比多数人更早了解自己——希望你也能对自己好一点。' },
+  '世界': { title:'望着远处的人', color:'var(--c-shi)', text:'你看了很多和你无关的事：伞、新店、赶路的人。你的一生因此比房间更宽。不过记得偶尔收回目光，身边也有人正在等你看他。' }
+};
+
+/* ================= 状态 ================= */
+
+let G = null;
+let TOAST_TIMER = null;
+
+function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function round100(n){ return Math.round(n/100)*100; }
+
+/* 洗牌不放回：同一条线一局内不重复；池尽后重洗并避开上一句 */
+function drawLine(key, pool, eligibleIdx){
+  if(!G.used[key]) G.used[key] = new Set();
+  const used = G.used[key];
+  let cand = eligibleIdx.filter(i => !used.has(i));
+  if(!cand.length){
+    used.clear();
+    cand = eligibleIdx.slice();
+    if(cand.length > 1 && G.last[key] != null) cand = cand.filter(i => i !== G.last[key]);
+    if(!cand.length) cand = [G.last[key]];
+  }
+  const i = pick(cand);
+  used.add(i); G.last[key] = i;
+  return pool[i];
+}
+
+/* 按权重抽取照看者组合：0~2 名 */
+function rollCaregivers(){
+  const opts = G.tpl.careOpts;
+  const total = opts.reduce((s,o)=>s+o.p,0);
+  let r = Math.random()*total, chosen=null;
+  for(const o of opts){ r -= o.p; if(r<=0){ chosen=o.type; break; } }
+  const list = [];
+  if(chosen && chosen!=='none'){
+    list.push(chosen);
+    // 少数情况再来一位（30%），且不重复
+    if(Math.random()<0.3){
+      const rest = opts.filter(o=>o.type!=='none'&&o.type!==chosen);
+      if(rest.length) list.push(pick(rest).type);
+    }
+  }
+  G.caregivers = list.map(t => ({ type:t, ...CARE_TYPES[t], present:false }));
+}
+
+function newGame(){
+  const tpl = pick(FAMILY_TEMPLATES);
+  const fJob = pick(tpl.father.jobs), mJob = pick(tpl.mother.jobs);
+  const incF = round100(randInt(tpl.father.income[0], tpl.father.income[1]));
+  const incM = round100(randInt(tpl.mother.income[0], tpl.mother.income[1]));
+  const sum = incF + incM;
+  const level = sum < 5000 ? '拮据' : (sum < 10000 ? '普通' : '宽裕');
+  G = {
+    day:1, action:0, growth:0,
+    focus:{ '人':0,'理':0,'自然':0,'自己':0,'世界':0 },
+    petFavor:0, plantFavor:0,
+    know:{ father:0, mother:0 },
+    knowCare:{}, caregivers:[], aloneDays:0,
+    present:{ father:true, mother:true },
+    used:{}, last:{},
+    mem:[], eventCount:0, observeCount:0, hijackCount:0,
+    tpl,
+    family:{ level, father:fJob, mother:mJob, incF, incM,
+             raising: round100(sum * 0.12),
+             pet:pick(PETS), plant:pick(PLANTS),
+             mood:pick(BABY_MOODS) }
+  };
+  rollCaregivers();
+  rollPresence();
+  if(TOAST_TIMER){ clearInterval(TOAST_TIMER); TOAST_TIMER = null; }
+  document.querySelectorAll('#toasts .toast').forEach(t => t.remove());
+}
+
+/* 每天在场掷骰：父母按在场率；照看者出勤逻辑 ——
+   父母至少一人在家时，照看者 30% 出现（搭把手）；
+   父母都不在家时，照看者必须有人在场（替代照护，符合现实）。 */
+function rollPresence(){
+  G.present.father = Math.random() < G.tpl.father.presence;
+  G.present.mother = Math.random() < G.tpl.mother.presence;
+  const anyParent = G.present.father || G.present.mother;
+  let onDuty = [];
+  if(G.caregivers.length){
+    if(!anyParent){
+      onDuty = [G.caregivers[0]];
+      G.caregivers.forEach(c => c.present = (c===G.caregivers[0]));
+    } else {
+      G.caregivers.forEach(c => { c.present = Math.random() < 0.3; if(c.present) onDuty.push(c); });
+    }
+  }
+  if(!anyParent && !onDuty.length) G.aloneDays += 1;
+  G.todayCarers = onDuty;
+}
+
+/* ================= 渲染 ================= */
+
+const $ = s => document.querySelector(s);
+
+function stageName(){ return G.growth>=2 ? '有意识之后' : (G.growth===1 ? '呀呀学语' : '婴儿时期'); }
+
+function renderHud(){
+  $('#hudDay').textContent = '第 ' + G.day + ' 天 · ' + stageName();
+  const acts = $('#hudActs');
+  acts.innerHTML = '';
+  for(let i=0;i<PER_DAY;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < G.action ? ' on':'');
+    acts.appendChild(d);
+  }
+}
+
+function renderFamily(){
+  const f = G.family;
+  $('#famTemplate').textContent = G.tpl.name + ' · 父亲在场率 ' + Math.round(G.tpl.father.presence*100) + '% / 母亲 ' + Math.round(G.tpl.mother.presence*100) + '%';
+  $('#famFather').textContent = G.present.father ? f.father : f.father + '（不在家）';
+  $('#famMother').textContent = G.present.mother ? f.mother : f.mother + '（不在家）';
+  $('#cellFather').classList.toggle('gone', !G.present.father);
+  $('#cellMother').classList.toggle('gone', !G.present.mother);
+  $('#famIncomeF').textContent = G.tpl.father.income[0]===0 ? '无固定收入' : f.incF + ' 元/月';
+  $('#famIncomeM').textContent = f.incM === 0 ? '无收入（全职）' : f.incM + ' 元/月';
+  $('#famRaising').textContent = f.raising + ' 元/月';
+  $('#famPet').textContent = f.pet;
+  $('#famPlant').textContent = f.plant;
+  $('#famBaby').textContent = f.mood.text;
+  $('#knowFNum').textContent = G.know.father;
+  $('#knowMNum').textContent = G.know.mother;
+  $('#knowFBar').style.width = Math.min(100, G.know.father/5*100) + '%';
+  $('#knowMBar').style.width = Math.min(100, G.know.mother/5*100) + '%';
+}
+
+function renderCareList(){
+  const box = $('#careList');
+  box.innerHTML = '';
+  if(!G.caregivers.length){
+    const d = document.createElement('div');
+    d.className = 'care-none';
+    d.textContent = '没有固定的照看人';
+    box.appendChild(d);
+    return;
+  }
+  for(const c of G.caregivers){
+    const d = document.createElement('div');
+    d.className = 'care-item' + (c.present ? '' : ' off');
+    d.innerHTML = '<span class="cn">'+c.name+'</span><span>'+(c.present?'今天在家':'今天没来')+'</span>';
+    box.appendChild(d);
+  }
+}
+
+/* 关注表 → 底部 Dock */
+function renderFocusDock(){
+  const wrap = $('#dockKeys');
+  wrap.innerHTML = '';
+  const max = Math.max(1, ...Object.values(G.focus));
+  for(const k of Object.keys(CATS)){
+    const c = CATS[k];
+    const v = G.focus[k];
+    const key = document.createElement('div');
+    key.className = 'dock-key' + (v === 0 ? ' zero':'');
+    key.innerHTML =
+      '<div class="lab"><b>'+c.name+'</b><span class="n" style="color:'+c.color+'">'+v+'</span></div>'+
+      '<div class="bar"><i style="width:'+(v/max*100)+'%;background:'+c.color+'"></i></div>';
+    wrap.appendChild(key);
+  }
+}
+
+function renderRoom(){
+  const room = $('#room');
+  room.innerHTML = '';
+  for(const o of OBJECTS){
+    const locked = o.unlockGrowth && G.growth < o.unlockGrowth;
+    const gone = o.parent && !G.present[o.parent];
+    const el = document.createElement('div');
+    el.className = 'obj' + (locked ? ' locked':'') + (gone ? ' absent':'');
+    el.dataset.id = o.id;
+    const c = CATS[o.cat];
+    el.innerHTML =
+      '<div class="glyph" style="background:'+c.color+'">'+o.glyph+'</div>'+
+      '<div class="name">'+o.name+'</div>'+
+      '<div class="cat">'+(locked?'？':(gone?'不在家':c.name))+'</div>';
+    el.addEventListener('click', () => observe(o, el));
+    room.appendChild(el);
+  }
+  /* 在场照看者作为可注视对象追加在末尾 */
+  for(const carer of G.todayCarers){
+    const el = document.createElement('div');
+    el.className = 'obj';
+    el.dataset.id = 'care_'+carer.type;
+    const c = CATS[carer.cat];
+    el.innerHTML =
+      '<div class="glyph" style="background:'+c.color+'">'+carer.glyph+'</div>'+
+      '<div class="name">'+carer.name+'</div>'+
+      '<div class="cat">'+c.name+'</div>';
+    el.addEventListener('click', () => observeCarer(carer, el));
+    room.appendChild(el);
+  }
+}
+
+function renderLog(target, mems){
+  const box = typeof target === 'string' ? $(target) : target;
+  box.innerHTML = '';
+  /* 最新的记忆排在最上面 */
+  for(let i = mems.length - 1; i >= 0; i--){
+    const m = mems[i];
+    const d = document.createElement('div');
+    let cls = 'mem';
+    if(m.kind === 'event') cls += ' event';
+    else if(m.kind === 'grow') cls += ' grow';
+    else if(m.kind === 'absent') cls += ' absent';
+    else if(m.kind === 'hijack') cls += ' hijack';
+    d.className = cls;
+    let extra = '';
+    if(m.irrelevant) extra = '<span class="irrelevant">与你无关</span>';
+    if(m.kind === 'absent') extra = '<span class="irrelevant">不算了解</span>';
+    if(m.kind === 'hijack') extra = '<span class="irrelevant">身不由己</span>';
+    d.innerHTML = '<div class="who">第 '+m.day+' 天 · '+m.src+extra+'</div><div>'+m.text+'</div>';
+    box.appendChild(d);
+  }
+  box.scrollTop = 0; /* 最新在上，打开时停在顶部 */
+}
+
+/* toast：短暂浮出，5 秒后渐变消失 */
+function showToast(m){
+  const host = $('#toasts');
+  const t = document.createElement('div');
+  let cls = 'toast';
+  if(m.kind === 'event') cls += ' event';
+  else if(m.kind === 'grow') cls += ' grow';
+  else if(m.kind === 'absent') cls += ' absent';
+  else if(m.kind === 'hijack') cls += ' hijack';
+  t.className = cls;
+  let extra = '';
+  if(m.irrelevant) extra = '<span class="irrelevant">与你无关</span>';
+  if(m.kind === 'absent') extra = '<span class="irrelevant">不算了解</span>';
+  if(m.kind === 'hijack') extra = '<span class="irrelevant">身不由己</span>';
+  t.innerHTML = '<div class="who">第 '+m.day+' 天 · '+m.src+extra+'</div><div>'+m.text+'</div>';
+  host.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('show'));
+  const list = host.querySelectorAll('.toast:not(.fadeout)');
+  if(list.length > 4) fadeToast(list[0]);
+  setTimeout(() => fadeToast(t), 5000);
+}
+function fadeToast(t){
+  if(!t || t.classList.contains('fadeout')) return;
+  t.classList.remove('show');
+  t.classList.add('fadeout');
+  setTimeout(() => t.remove(), 500);
+}
+
+function renderFloatCnt(){
+  $('#floatCnt').textContent = G.mem.length;
+}
+
+function renderAll(){
+  renderHud(); renderFamily(); renderCareList(); renderFocusDock(); renderFloatCnt();
+}
+
+/* ================= 核心逻辑 ================= */
+
+function addMem(entry){
+  G.mem.push(entry);
+  if(G.mem.length > 120) G.mem.shift();
+  showToast(entry);
+}
+
+function isFussy(){ return !!G.family.mood.fussy; }
+
+/* 抱起判定与执行：返回 true 表示本次注视已被劫持消耗 */
+function tryHijack(el){
+  const hijackP = isFussy() ? 0.35 : 0.20;
+  if(Math.random() >= hijackP) return false;
+  G.hijackCount += 1;
+  G.observeCount += 1;
+
+  const mP = G.present.mother, fP = G.present.father;
+  const carers = G.todayCarers;
+
+  if(mP || fP){
+    /* 父母优先抱；另一位在场则追加二段"隔怀看见" */
+    const carrier = mP ? 'mother' : 'father';
+    G.know[carrier] += 1;
+    G.focus['人'] += 1;
+    const who = carrier === 'mother' ? '母亲抱起' : '父亲抱起';
+    addMem({ day:G.day, src:who, text:pickUnused('hijack_self', HIJACK_SELF), kind:'hijack' });
+    const other = carrier === 'mother' ? (fP ? 'father' : null) : (mP ? 'mother' : null);
+    if(other){
+      G.know[other] += 1;
+      G.focus['人'] += 1;
+      addMem({ day:G.day, src:who + ' · ' + (other==='father'?'看见父亲':'看见母亲'), text:HIJACK_TO_OTHER[other], kind:'hijack' });
+    }
+  } else if(carers.length){
+    /* 父母都不在：由在场照看者抱起，效果按人设不同 */
+    const carer = pick(carers);
+    G.knowCare[carer.type] = (G.knowCare[carer.type]||0) + 1;
+    G.focus[carer.cat] = (G.focus[carer.cat]||0) + 1;
+    addMem({ day:G.day, src:carer.name + '抱起', text:carer.hijackText, kind:'hijack' });
+  } else {
+    addMem({ day:G.day, src:'大人抱起 · 落空', text:pickUnused('hijack_none', HIJACK_NONE), kind:'hijack', irrelevant:true });
+  }
+  flash(el);
+  maybeEvent();
+  consumeAction();
+  return true;
+}
+
+function observe(obj, el){
+  /* —— 1. 抱起干预：注视前先判定 —— */
+  if(!obj.parent){
+    if(tryHijack(el)) return;
+  }
+
+  /* —— 2. 父母不在家：空置细节，不算了解 —— */
+  if(obj.parent && !G.present[obj.parent]){
+    const idx = obj.absentPool.map((_,i)=>i);
+    const e = drawLine('absent_'+obj.id, obj.absentPool, idx);
+    addMem({ day:G.day, src:obj.name + '（不在家）', text:e.text, kind:'absent', irrelevant:true });
+    flash(el); consumeAction();
+    return;
+  }
+
+  /* —— 3. 镜子未解锁 —— */
+  const locked = obj.unlockGrowth && G.growth < obj.unlockGrowth;
+  if(locked){
+    addMem({ day:G.day, src:obj.name, text:obj.lockedText, kind:'obs' });
+    flash(el); consumeAction();
+    return;
+  }
+
+  /* —— 4. 正常注视：洗牌不放回 —— */
+  const eligibleIdx = obj.pool
+    .map((e,i)=>({e,i}))
+    .filter(x =>
+      (!x.e.minGrowth || G.growth >= x.e.minGrowth) &&
+      (!x.e.minKnow   || (obj.parent ? G.know[obj.parent] >= x.e.minKnow : false)) &&
+      (x.e.noPet ? G.family.pet === '没养' : true) &&
+      (x.e.needsPet ? G.family.pet !== '没养' : true) &&
+      (!x.e.minFavor  || (obj.favor==='pet' ? G.petFavor : G.plantFavor) >= x.e.minFavor)
+    )
+    .map(x => x.i);
+  const e = drawLine(obj.id, obj.pool, eligibleIdx);
+
+  G.focus[obj.cat] += 1;
+  if(obj.parent) G.know[obj.parent] += 1;
+  if(obj.favor === 'pet'){
+    G.petFavor += 1;
+    if(G.petFavor === 3 && G.family.pet !== '没养')
+      addMem({ day:G.day, src:'变化', text:'它开始主动靠近你了。你们之间的关系，多了一点东西。', kind:'grow' });
+  }
+  if(obj.favor === 'plant'){
+    G.plantFavor += 1;
+    if(G.plantFavor === 3)
+      addMem({ day:G.day, src:'变化', text:'你常看的那盆植物，好像比别的高了一点点。被注视的东西会回应注视。', kind:'grow' });
+  }
+
+  addMem({ day:G.day, src:obj.name, text:e.text, kind:'obs', irrelevant: !!obj.irrelevant });
+  G.observeCount += 1;
+  flash(el);
+  maybeEvent();
+  consumeAction();
+}
+
+/* 注视在场照看者：不加父母熟悉度，加照看者熟悉度 */
+function observeCarer(carer, el){
+  if(tryHijack(el)) return;
+  const idx = carer.pickTexts.map((_,i)=>i);
+  const e = drawLine('care_'+carer.type, carer.pickTexts, idx);
+  const txt = (e && e.text) || e;
+  G.focus[carer.cat] += 1;
+  G.knowCare[carer.type] = (G.knowCare[carer.type]||0) + 1;
+  addMem({ day:G.day, src:carer.name, text:txt, kind:'obs' });
+  G.observeCount += 1;
+  flash(el);
+  maybeEvent();
+  consumeAction();
+}
+
+/* 固定字符串池也用不放回（兼容字符串数组与 {text} 对象数组） */
+function pickUnused(key, pool){
+  const idx = pool.map((_,i)=>i);
+  const r = drawLine(key, pool, idx);
+  return (r && r.text) || r;
+}
+
+function consumeAction(){
+  G.action += 1;
+  if(G.action >= PER_DAY){ endDay(); }
+  else { renderAll(); }
+}
+
+function flash(el){
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+function maybeEvent(){
+  if(Math.random() > 0.16) return;
+  const eligibleIdx = EVENTS
+    .map((ev,i)=>({ev,i}))
+    .filter(x => !x.ev.minGrowth || G.growth >= x.ev.minGrowth)
+    .map(x => x.i);
+  const ev = drawLine('ev', EVENTS, eligibleIdx);
+  if(ev.fx.raising) G.family.raising = Math.max(0, G.family.raising + ev.fx.raising);
+  if(ev.fx.ren) G.focus['人'] += ev.fx.ren;
+  if(ev.fx.grow) G.focus['自己'] += 1;
+  addMem({ day:G.day, src:'家里发生了小事', text:ev.text, kind:'event' });
+  G.eventCount += 1;
+}
+
+function endDay(){
+  if(G.day >= TOTAL_DAYS){ finish(); return; }
+  G.day += 1;
+  G.growth += 1;
+  G.action = 0;
+  G.family.mood = pick(BABY_MOODS);
+  rollPresence();
+  const p = [];
+  if(!G.present.father && G.tpl.father.presence < 1) p.push('父亲出车/夜班，今天不在家');
+  if(!G.present.mother && G.tpl.mother.presence < 1) p.push('母亲外出帮工，今天不在家');
+  if(G.todayCarers.length) p.push(G.todayCarers.map(c=>c.name).join('、') + '来照看你');
+  let msg;
+  if(G.growth === 1){
+    msg = '你会翻身、会抓东西、能分辨家里每个人的脚步声。有些门在身体里悄悄打开了。' + (p.length ? '<br>（' + p.join('；') + '）' : '');
+  } else {
+    msg = '你第一次认出镜子里的是自己。从今天起，你不只是感觉世界——你开始"看见"它。新的事物解锁了。' + (p.length ? '<br>（' + p.join('；') + '）' : '');
+  }
+  addMem({ day:G.day, src:'成长', text:msg.replace(/<br>/g,' '), kind:'grow' });
+
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = '<div class="box"><h2>第 '+G.day+' 天</h2><p class="center">'+msg+
+    '</p><br><button class="btn">继 续</button></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('button').addEventListener('click', () => { ov.remove(); renderAll(); renderRoom(); });
+  renderAll(); renderRoom();
+}
+
+function finish(){
+  const max = Math.max(...Object.values(G.focus));
+  const doms = Object.keys(CATS).filter(k => G.focus[k] === max).slice(0,2);
+  const personas = $('#personas');
+  personas.innerHTML = '';
+  for(const k of doms){
+    const p = PERSONA[k];
+    const d = document.createElement('div');
+    d.className = 'persona';
+    d.style.background = p.color;
+    d.innerHTML = '<h3>'+p.title+'</h3><p>'+p.text+'</p>';
+    personas.appendChild(d);
+  }
+  if(doms.length > 1){
+    const note = document.createElement('div');
+    note.className = 'tag'; note.style.display='block'; note.style.textAlign='center'; note.style.marginBottom='14px';
+    note.textContent = '你的两种关注同样强烈——以后你会是这两种人的混合体。';
+    personas.appendChild(note);
+  }
+  let shallowNote = '';
+  if(G.caregivers.length){
+    const best = Object.entries(G.knowCare).sort((a,b)=>b[1]-a[1])[0];
+    if(best && best[1] >= 2) shallowNote = ' · 抱大你的还有' + CARE_TYPES[best[0]].name;
+  } else if(G.tpl.name==='单薪忙碌型' && G.know.father <= 1){
+    shallowNote = ' · 父亲对你而言，始终是门口少掉的那双鞋';
+  } else if(G.know.father < G.know.mother - 2){
+    shallowNote = ' · 你更熟悉母亲，父亲更像一张常不在的椅子';
+  }
+  $('#endFamLine').textContent =
+    '出生于一个' + G.family.level + '的「' + G.tpl.name + '」家庭 · 父亲是' + G.family.father + '，母亲是' + G.family.mother + shallowNote;
+
+  const stats = $('#endStats');
+  stats.innerHTML =
+    statCard(G.observeCount,'次注视') +
+    statCard(G.hijackCount,'次被抱起') +
+    statCard(G.know.father + ' / ' + G.know.mother,'对父/母的熟悉度') +
+    statCard(Object.values(G.knowCare).reduce((s,v)=>s+v,0),'对照看人的熟悉度');
+
+  renderLog('#endMem', G.mem);
+
+  $('#toasts').querySelectorAll('.toast').forEach(t => t.remove());
+  $('#focusDock').classList.add('hidden');
+  $('#floatMem').classList.add('hidden');
+  $('#titleScreen').classList.add('hidden');
+  $('#gameScreen').classList.add('hidden');
+  $('#endScreen').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function statCard(n,k){ return '<div class="stat"><div class="n">'+n+'</div><div class="k">'+k+'</div></div>'; }
+
+/* ================= 悬浮窗 ================= */
+
+function openMemModal(){
+  renderLog('#fullMem', G.mem);
+  $('#memModal').classList.remove('hidden');
+}
+function closeMemModal(){ $('#memModal').classList.add('hidden'); }
+
+$('#floatMem').addEventListener('click', openMemModal);
+$('#btnCloseMem').addEventListener('click', closeMemModal);
+$('#memModal').addEventListener('click', e => { if(e.target === $('#memModal')) closeMemModal(); });
+
+/* ================= 流程 ================= */
+
+function startGame(){
+  newGame();
+  $('#titleScreen').classList.add('hidden');
+  $('#endScreen').classList.add('hidden');
+  $('#gameScreen').classList.remove('hidden');
+  $('#focusDock').classList.remove('hidden');
+  $('#floatMem').classList.remove('hidden');
+  renderAll(); renderRoom();
+  window.scrollTo(0,0);
+}
+
+$('#btnStart').addEventListener('click', startGame);
+$('#btnRestart').addEventListener('click', startGame);
+$('#btnHome').addEventListener('click', () => {
+  $('#endScreen').classList.add('hidden');
+  $('#titleScreen').classList.remove('hidden');
+});
+</script>
+</body>
+</html>
