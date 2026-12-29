@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="人生">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<title>人生 · 观察原型 v0.7</title>
+<title>人生 · 观察原型 v0.8</title>
 <style>
   :root{
     --bg:#f4f5f7; --card:#ffffff; --ink:#22262c; --sub:#6b7280; --line:#e5e7eb;
@@ -38,6 +38,14 @@
   #titleScreen .sub{color:var(--sub); font-size:15px; line-height:1.9; max-width:520px;}
   #titleScreen .rules{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 22px; max-width:520px; text-align:left; font-size:14px; color:var(--sub); line-height:2;}
   #titleScreen .rules b{color:var(--ink); font-weight:600;}
+  .modePick{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; max-width:520px;}
+  .modePick .mlab{color:var(--sub); font-size:13px;}
+  .mp{border:1px solid var(--line); background:var(--card); color:var(--sub); border-radius:999px;
+      padding:7px 14px; font-size:13px; cursor:pointer; transition:all .15s;}
+  .mp.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .ok-bored{font-size:10px; color:#b98a55; margin-top:1px;}
+  .opt-key.bored{opacity:.6; filter:saturate(.65);}
+  .ztag{display:inline-block; font-size:10px; padding:1px 7px; border-radius:999px; background:#3d7ea6; color:#fff; margin-left:6px; vertical-align:2px;}
   .btn{border:none; border-radius:12px; padding:13px 42px; font-size:17px; background:var(--ink); color:#fff; letter-spacing:2px; transition:transform .12s, opacity .12s;}
   .btn:hover{transform:translateY(-1px); opacity:.92;}
   .btn.ghost{background:#fff; color:var(--ink); border:1px solid var(--line);}
@@ -235,7 +243,7 @@
 <div id="titleScreen" class="screen">
   <h1>人 生</h1>
   <div class="sub">
-    观察原型 · v0.7<br>
+    观察原型 · v0.8<br>
     人的一生从一开始就在不断改变。<br>
     你只需要盯着你想看的东西——你看到了其中的什么，将决定你成为什么样的人。
   </div>
@@ -248,8 +256,17 @@
     · 父母都不在的日子，会有<b>亲戚或保姆</b>来照看你——被谁抱起，感觉完全不同。<br>
     · 你随时可能被<b>一把抱起</b>——婴儿的身不由己，从注视开始。<br>
     · 记忆碎片会<b>短暂浮出后消失</b>，想回看就点开右侧的<b>悬浮窗</b>。<br>
+    · 看多了会<b>腻</b>：腻味的格子会自己收进「…」，从那里点它算"看过了，没意思"。<br>
+    · 会爬之后有<b>抓周</b>：你伸手抓什么，一半由不得你。<br>
+    · 家当里可能有<b>玩具</b>——它会坏，你可能因此被骂，也可能因此无法无天。<br>
     · 原型覆盖 <b>3 天 × 每天 6 次注视</b>，结局按你的<b>关注倾向</b>评定。<br>
     · 手机上可用浏览器菜单「<b>添加到主屏幕</b>」，之后像独立 App 一样随时点开试玩。
+  </div>
+  <div class="modePick">
+    <span class="mlab">开局（默认随机家庭）：</span>
+    <button class="mp on" id="mpNormal" type="button">默认</button>
+    <button class="mp" id="mpLeft" type="button">留守儿童</button>
+    <button class="mp" id="mpOrphan" type="button">孤儿</button>
   </div>
   <button class="btn" id="btnStart">开 始</button>
 </div>
@@ -286,6 +303,9 @@
         <div class="fam-row">
           <div class="fam-cell"><div class="k">宠物</div><div class="v" id="famPet">—</div></div>
           <div class="fam-cell"><div class="k">花草</div><div class="v" id="famPlant">—</div></div>
+        </div>
+        <div class="fam-row">
+          <div class="fam-cell full"><div class="k">玩具</div><div class="v" id="famToy">—</div></div>
         </div>
         <div class="fam-row">
           <div class="fam-cell full"><div class="k">婴儿状态</div><div class="v" id="famBaby">—</div></div>
@@ -391,6 +411,16 @@ const FAMILY_TEMPLATES = [
     careOpts:[ {type:'sister',p:0.45}, {type:'helper',p:0.35}, {type:'grandpa',p:0.2}, {type:'none',p:0.0} ] }
 ];
 
+/* —— 主动选择才提供的特殊开局 —— */
+const TPL_LEFTBEHIND = { name:'留守儿童', special:'leftbehind',
+  father:{ jobs:['在外地跑长途','在外地工地','在外地厨房'],            income:[3200,5200],  presence:0 },
+  mother:{ jobs:['在外地电子厂','在外地做家政','在外地服务员'],        income:[2400,4000],  presence:0 },
+  careOpts:[ {type:'grandma',p:0.4}, {type:'grandpa',p:0.25}, {type:'grandmaM',p:0.3}, {type:'none',p:0.05} ] };
+const TPL_ORPHAN = { name:'福利院', special:'orphan',
+  father:{ jobs:['未知'], income:[0,0], presence:0 },
+  mother:{ jobs:['未知'], income:[0,0], presence:0 },
+  careOpts:[ {type:'teacher',p:1}, {type:'peer',p:1} ] };
+
 /* —— 照看者类型定义 —— */
 const CARE_TYPES = {
   grandma:{ name:'奶奶', glyph:'奶', cat:'人',
@@ -455,7 +485,34 @@ const CARE_TYPES = {
       '她把你当听众，讲学校里的事。你睡着了，她还在那儿讲，讲到你自己都觉得你该醒了。',
       '她学大人的语气跟你说话。你分得出来，你笑了，她也笑了，谁也不知道笑的是什么。',
       '她抱你抱累了就把你塞给猫，跟猫说"你带会儿"。你和猫一起被这件事无语了。' ],
-    hijackText:'姐姐连拖带抱把你弄起来，你们一起倒在凉席上笑。这不像被照顾，像被陪伴。' }
+    hijackText:'姐姐连拖带抱把你弄起来，你们一起倒在凉席上笑。这不像被照顾，像被陪伴。' },
+  grandmaM:{ name:'外婆', glyph:'婆', cat:'人',
+    pickTexts:[
+      '她来的路上揣着一个焐热的鸡蛋，塞给你时还带着体温。',
+      '她看你看得很急，像要把你没长出来的样子也先看过一遍。',
+      '她做的米糊比母亲稠。在你这里，外婆的手艺就是偏爱本身。',
+      '她跟奶奶互相不动声色地比较谁抱得多。你被比较着，也被两边抢着。',
+      '她说话夹着老家话。你听不懂，但那些音节软得像糯米。',
+      '她走的时候在门口站了很久。你后来才懂，那种站法叫舍不得。' ],
+    hijackText:'外婆把你抱起来，颠着颠着哼起一首你听不懂调的歌。她抱得很紧，像抱的不是你，是以前的某个小孩。' },
+  teacher:{ name:'院里老师', glyph:'院', cat:'理',
+    pickTexts:[
+      '她给十几个孩子起名，你的名字写在门后的纸上，字最端正。',
+      '她抱你是批量作业：拍三下，换下一个。但三下都是认真的。',
+      '她教所有孩子同一首儿歌。你们唱得参差不齐，她听着却笑了。',
+      '她在夜里查房，给每个人掖被子。掖到你时停了一下，你睡着了不知道。',
+      '她说"等爸爸妈妈来接你"。她说得很熟练，熟练到不像第一次说。',
+      '她记你们每个人的饭量。被这么多人需要，她把自己也过成了家具。' ],
+    hijackText:'院里老师把你抱起来，另一只手还牵着两个孩子。你的视野里全是别的小孩——这里人人都有人抱，又人人都抱得不算久。' },
+  peer:{ name:'同龄伙伴', glyph:'伴', cat:'自己',
+    pickTexts:[
+      '他抢你的饼干，你哭，老师把饼干分成两半。你第一次认识"规则"。',
+      '他睡觉要抓着你的衣角才睡。白天他照样抢你东西。',
+      '他比你早来两年，会自己穿鞋。他演示了一遍，没教会，但你想学。',
+      '他说他也要被领走了，不知道是不是真的。你听不懂，但你开始盯着门。',
+      '你们把玩具藏进床垫下面。共有物是这里唯一不登记在纸上的东西。',
+      '他摔了你不摔别人。你后来才想明白，那是他打招呼的方式。' ],
+    hijackText:'大你半头的那个孩子连拖带拽把你抱起来，你们一起摔在垫子上。这不是照顾，这是这里独有的平等。' }
 };
 
 const PETS   = ['狸花猫','橘猫','小黄狗','鹦鹉','没养'];
@@ -469,6 +526,62 @@ const BABY_MOODS = [
 ];
 
 const PER_DAY = 6, TOTAL_DAYS = 3;
+
+/* —— 玩具与抓周文本池 —— */
+const TOY_POOL = [
+  '你把它翻过来又翻过去。同一个东西从两个方向看，是两件东西。',
+  '你咬了它一口。味道一般，但这是检验一个东西最诚实的方式。',
+  '你把它扔出去，等人捡回来。它回来的一路你都看着——你开始懂"会回来"这件事。',
+  '你抱着它睡了一觉。醒来时它在你脸另一边，你吓了一跳，又松了一口气。',
+  '你玩腻了它，又玩回去了。腻味和喜欢轮着来，你人生最早的两种心情。',
+  '它磕在床沿上，声音不对。你捧着自己它，也捧着自己手心的红印。'
+];
+const TOY_BROKEN_POOL = [
+  '它断了一截。你还是抱着它，只是换了个没有断口的方向。',
+  '碎片被你扫到手边，摆成一排。你还没学会"坏了"，你只学会"不一样了"。',
+  '你试图把它按回原样。按不回去。这是你遇到的第一件按不回去的事。',
+  '你把它叼给大人看。大人说"坏了就坏了"。这句话你存了很久。',
+  '你现在只玩它完好的一半。另一半留在原地，你不看它，也不让人收走。',
+  '坏掉的它反而更合你的手了——你早就不满它原来的样子，只是今天才有证据。'
+];
+const TOY_BREAK_EVENTS = [
+  '只听见"咔"的一声。你手里的东西少了半截，屋里静了半秒——这半秒里有你的预感。',
+  '你摔了它一下，它回敬了你一声脆响。它散在地上的样子，跟你预想的不一样。',
+  '它从床沿弹下去，滚到柜子底下。捡出来的时候，它的胳膊松松地挂着。',
+  '你掰它，想知道里面是什么。它比你想的脆，先坏的是它，后怕的才是你。',
+  '你把它举过头顶砸向垫子，想看看它会不会飞。它没飞，它裂了。',
+  '你坐了上去。坐姿是实验性的，结果也是。身下一声轻脆，你知道闯祸了。'
+];
+const SCOLD_POOL = [
+  '大人把你连玩具一起拎起来数落了一顿。你听不懂全部，但听懂了"再也不要给你买"。',
+  '屋里没有人凶你，只是母亲把脸别过去不看你。这比骂难受，你很快就学会了找她的眼睛。',
+  '你被大声喝止，愣了两秒才哭出来。中间那两秒，是你第一次"吓住"。',
+  '外婆护着你，说"我还不舍得骂呢"。骂声停了，但你从两拨人的声音里听出了缝隙。',
+  '父亲把你举到桌上"审"了一通。你坐在高处，一脸茫然地挨完了全程，从此对这张桌子有别样的感情。',
+  '没人骂你，只是那几天抱你的人换得更勤了。你从换手的频率里读出了自己的罪名。'
+];
+const BORED_POOL = [
+  '你又看了它一眼。确实没有新的东西了。"没意思"这三个字，你今天学会的。',
+  '你草草扫过它，目光没有地方停留。熟悉把一切都磨平了。',
+  '你伸手碰了它一下就走。不是喜欢，是想确认自己不喜欢。',
+  '它还是那个样子。你为这件事感到一种小小的厌倦，和一种说不上来的得意。',
+  '你注意到自己已经很久没看它了。刚才那一眼，像在查一个不熟的旧账。',
+  '看完这一眼你打了个哈欠。身体先于意识说：够了。'
+];
+const ZHUAZHOU_ITEMS = [
+  { item:'毛笔',   cat:'理',   toy:'一支秃头毛笔',   text:'你一把攥住毛笔，墨蹭了一手掌。大人说这是要读书的手相。你把笔当成了鼓，敲得很有节奏。' },
+  { item:'算盘',   cat:'理',   toy:'小算盘',         text:'你抓住算盘不撒手，珠子噼啪乱响。你听出这是家里最好听的声音。' },
+  { item:'一元钱', cat:'理',   toy:'磨亮的硬币',     text:'你捏住那枚一元钱对着光看了很久。上面有花纹，比任何玩具都复杂。' },
+  { item:'洋娃娃', cat:'自己', toy:'掉色布娃娃',     text:'你抱起布娃娃，先咬了它的耳朵。大人笑翻了，你觉得他们莫名其妙。' },
+  { item:'拨浪鼓', cat:'自己', toy:'拨浪鼓',         text:'你一摇它就响，你一停它就哑。你和它互相试探了十分钟，先服气的是它。' },
+  { item:'葱',     cat:'自然', toy:'一根绑红绳的葱', text:'你精准地抓住了那根葱，举着它像举着一面旗。晚上这根葱没能撑到锅里，因为你只认它。' },
+  { item:'小盆栽', cat:'自然', toy:'一盆分株的蒜苗', text:'你揪了蒜苗一根，又一根。它不还手，你也越玩越大胆。' },
+  { item:'全家福', cat:'人',   toy:'过塑的全家福',   text:'你抓住那张照片不哭也不闹。照片里的人都年轻，你不认识年轻的他们。' },
+  { item:'听诊器', cat:'人',   toy:'玩具听诊器',     text:'你把听诊器扣在自己胸口，什么也没听见；扣在别人身上，别人笑了。你记住了这个道具的魔力。' },
+  { item:'印章',   cat:'世界', toy:'木柄印章',       text:'你抓住印章就往纸上按，红的，一个一个，像盖了一排小房子。' },
+  { item:'地球仪', cat:'世界', toy:'拳头大的地球仪', text:'你把地球仪转到自己脸的这一面。你不知道这上面没有你，你觉得它很懂你。' },
+  { item:'哨子',   cat:'世界', toy:'铁哨子',         text:'你吹不响它，就含着它啃了一路。口水比哨音先出名。' }
+];
 
 /* 父母观察池：minKnow = 解锁所需的熟悉度（深层情绪碎片） */
 const OBJECTS = [
@@ -571,7 +684,8 @@ const OBJECTS = [
       { text:'你做了个鬼脸考察他。他学得一模一样，而且胆子比你大。' },
       { text:'后来你能认出衣服上那个印子是自己。你和他正式认识了，你们还没说过话。' },
       { text:'母亲在你背后整理头发，你只盯着她的眼睛看镜子里的你。你们仨第一次同框。' }
-  ]}
+  ]},
+  { id:'toy', name:'玩具', glyph:'玩', cat:'自己', dynamic:true, pool:[] }
 ];
 
 /* —— 抱起干预：父母视角文本池 —— */
@@ -594,6 +708,16 @@ const HIJACK_NONE = [
   '你的手在空中抓了几下。抓住了空气，你把它当成了回应。',
   '后来你不闹了。不是懂了，是省力气。你第一次无师自通地学会这件事。',
   '你盯着天花板把这阵难受看完了。它自己走的时候，你有点意外。'
+];
+
+/* 孤儿开局：父/母卡片点出的"空置"文本 */
+const ORPHAN_POOL = [
+  '登记表上这两栏是空的。保育员填过别的名字，后来又划掉了。',
+  '你见过别的孩子被人接走。你回头看过两次自己的那两栏，还是空的。',
+  '有人在电话里跟院长谈你。你凑近听，只听懂了"领养手续"四个字。',
+  '你不恨这两栏。恨需要一个具体的脸，你手里连草稿都没有。',
+  '你把"爸爸""妈妈"这两个词和奖状、春联放在一起——都是别人家墙上的东西。',
+  '偶尔你也想他们。想的时候没有画面，只有一片很薄的黑，像没洗过的玻璃。'
 ];
 
 const EVENTS = [
@@ -639,9 +763,13 @@ function drawLine(key, pool, eligibleIdx){
   return pool[i];
 }
 
-/* 按权重抽取照看者组合：0~2 名 */
+/* 按权重抽取照看者组合：0~2 名；特殊开局按同住事实固定配置 */
 function rollCaregivers(){
   const opts = G.tpl.careOpts;
+  if(G.tpl.special === 'orphan'){
+    G.caregivers = ['teacher','peer'].map(t => ({ type:t, ...CARE_TYPES[t], present:true }));
+    return;
+  }
   const total = opts.reduce((s,o)=>s+o.p,0);
   let r = Math.random()*total, chosen=null;
   for(const o of opts){ r -= o.p; if(r<=0){ chosen=o.type; break; } }
@@ -654,16 +782,29 @@ function rollCaregivers(){
       if(rest.length) list.push(pick(rest).type);
     }
   }
+  if(G.tpl.special === 'leftbehind' && !list.length) list.push('grandma');
   G.caregivers = list.map(t => ({ type:t, ...CARE_TYPES[t], present:false }));
 }
 
-function newGame(){
-  const tpl = pick(FAMILY_TEMPLATES);
+/* —— 兴趣值：盯着一个东西看会掉，转头看别的会回升；掉到底就是"腻了" —— */
+const BORED_AT = -4, BORED_CAP = 6;
+function intKey(o){ return o.kind==='carer' ? ('care_'+o.ref.type) : o.ref.id; }
+function interestOf(k){ if(G.interest[k]==null) G.interest[k]=0; return G.interest[k]; }
+function isBored(k){ return interestOf(k) <= BORED_AT; }
+function touchInterest(k){
+  for(const id of Object.keys(G.interest)){
+    if(id !== k) G.interest[id] = Math.min(BORED_CAP, G.interest[id] + 1);
+  }
+  G.interest[k] = Math.max(-8, interestOf(k) - 2);
+}
+
+function newGame(mode){
+  const tpl = mode==='leftbehind' ? TPL_LEFTBEHIND : (mode==='orphan' ? TPL_ORPHAN : pick(FAMILY_TEMPLATES));
   const fJob = pick(tpl.father.jobs), mJob = pick(tpl.mother.jobs);
   const incF = round100(randInt(tpl.father.income[0], tpl.father.income[1]));
   const incM = round100(randInt(tpl.mother.income[0], tpl.mother.income[1]));
   const sum = incF + incM;
-  const level = sum < 5000 ? '拮据' : (sum < 10000 ? '普通' : '宽裕');
+  const level = tpl.special==='orphan' ? '公有' : (sum < 5000 ? '拮据' : (sum < 10000 ? '普通' : '宽裕'));
   G = {
     day:1, action:0, growth:0,
     focus:{ '人':0,'理':0,'自然':0,'自己':0,'世界':0 },
@@ -673,10 +814,14 @@ function newGame(){
     present:{ father:true, mother:true },
     used:{}, last:{},
     mem:[], eventCount:0, observeCount:0, hijackCount:0,
+    interest:{}, seenCats:{}, judge:{},
+    toy:null, toyBroken:false, toyBreakP:0.12, toyBreaks:0,
+    zhuazhou:null, scolded:false, trauma:0, spoiled:0, boredHits:0,
     tpl,
     family:{ level, father:fJob, mother:mJob, incF, incM,
-             raising: round100(sum * 0.12),
-             pet:pick(PETS), plant:pick(PLANTS),
+             raising: tpl.special==='orphan' ? 0 : round100(sum * 0.12),
+             pet:tpl.special==='orphan' ? '没养' : pick(PETS),
+             plant:tpl.special==='orphan' ? '没养' : pick(PLANTS),
              mood:pick(BABY_MOODS) }
   };
   rollCaregivers();
@@ -689,14 +834,29 @@ function newGame(){
    父母至少一人在家时，照看者 30% 出现（搭把手）；
    父母都不在家时，照看者必须有人在场（替代照护，符合现实）。 */
 function rollPresence(){
-  G.present.father = Math.random() < G.tpl.father.presence;
-  G.present.mother = Math.random() < G.tpl.mother.presence;
+  if(G.tpl.special==='orphan'){
+    G.present.father = false; G.present.mother = false;
+    G.caregivers.forEach(c => c.present = true);
+    G.todayCarers = G.caregivers.slice();
+    return;
+  }
+  if(G.tpl.special==='leftbehind'){
+    G.present.father = false; G.present.mother = false;
+  } else {
+    G.present.father = Math.random() < G.tpl.father.presence;
+    G.present.mother = Math.random() < G.tpl.mother.presence;
+  }
   const anyParent = G.present.father || G.present.mother;
   let onDuty = [];
   if(G.caregivers.length){
     if(!anyParent){
-      onDuty = [G.caregivers[0]];
-      G.caregivers.forEach(c => c.present = (c===G.caregivers[0]));
+      /* 留守开局：主要照看人天天在，第二位轮流搭手 */
+      if(G.tpl.special==='leftbehind'){
+        G.caregivers.forEach((c,i) => { c.present = (i===0 || Math.random()<0.4); if(c.present) onDuty.push(c); });
+      } else {
+        onDuty = [G.caregivers[0]];
+        G.caregivers.forEach(c => c.present = (c===G.caregivers[0]));
+      }
     } else {
       G.caregivers.forEach(c => { c.present = Math.random() < 0.3; if(c.present) onDuty.push(c); });
     }
@@ -724,16 +884,23 @@ function renderHud(){
 
 function renderFamily(){
   const f = G.family;
-  $('#famTemplate').textContent = G.tpl.name + ' · 父亲在场率 ' + Math.round(G.tpl.father.presence*100) + '% / 母亲 ' + Math.round(G.tpl.mother.presence*100) + '%';
-  $('#famFather').textContent = G.present.father ? f.father : f.father + '（不在家）';
-  $('#famMother').textContent = G.present.mother ? f.mother : f.mother + '（不在家）';
+  const tag = G.tpl.special==='orphan' ? '<span class="ztag">福利院</span>' : (G.tpl.special==='leftbehind' ? '<span class="ztag">留守</span>' : '');
+  if(G.tpl.special==='orphan'){
+    $('#famTemplate').textContent = '院长没人记得你来时的情形 · 父母栏空白';
+  } else {
+    $('#famTemplate').textContent = G.tpl.name + ' · 父亲在场率 ' + Math.round(G.tpl.father.presence*100) + '% / 母亲 ' + Math.round(G.tpl.mother.presence*100) + '%' + (G.tpl.special==='leftbehind' ? '（都在外地）' : '');
+  }
+  $('#famTemplate').innerHTML = $('#famTemplate').textContent + ' ' + tag;
+  $('#famFather').textContent = G.tpl.special==='orphan' ? '未知' : (G.present.father ? f.father : f.father + '（不在家）');
+  $('#famMother').textContent = G.tpl.special==='orphan' ? '未知' : (G.present.mother ? f.mother : f.mother + '（不在家）');
   $('#cellFather').classList.toggle('gone', !G.present.father);
   $('#cellMother').classList.toggle('gone', !G.present.mother);
-  $('#famIncomeF').textContent = G.tpl.father.income[0]===0 ? '无固定收入' : f.incF + ' 元/月';
-  $('#famIncomeM').textContent = f.incM === 0 ? '无收入（全职）' : f.incM + ' 元/月';
-  $('#famRaising').textContent = f.raising + ' 元/月';
+  $('#famIncomeF').textContent = G.tpl.special==='orphan' ? '院里有拨款' : (G.tpl.father.income[0]===0 ? '无固定收入' : f.incF + ' 元/月');
+  $('#famIncomeM').textContent = G.tpl.special==='orphan' ? '—' : (f.incM === 0 ? '无收入（全职）' : f.incM + ' 元/月');
+  $('#famRaising').textContent = G.tpl.special==='orphan' ? '集体供给' : f.raising + ' 元/月';
   $('#famPet').textContent = f.pet;
   $('#famPlant').textContent = f.plant;
+  $('#famToy').textContent = G.toyBroken ? (G.toy + '（坏了）') : (G.toy || '还没有');
   $('#famBaby').textContent = f.mood.text;
   $('#knowFNum').textContent = G.know.father;
   $('#knowMNum').textContent = G.know.mother;
@@ -781,13 +948,16 @@ function renderRoom(){
   wrap.innerHTML = '';
   const opts = optionList();
   G._opts = opts;
-  const showMore = opts.length > 9;
-  const shown = showMore ? opts.slice(0,8) : opts;
-  for(const o of shown) wrap.appendChild(makeKey(o));
+  const active = opts.filter(o => !o.bored);
+  const bored  = opts.filter(o => o.bored);
+  const showMore = active.length > 9 || bored.length > 0;
+  const shown = showMore ? active.slice(0,8) : active;
+  for(const o of shown) wrap.appendChild(makeKey(o, false));
   if(showMore){
+    const restN = (active.length - 8 > 0 ? active.length - 8 : 0) + bored.length;
     const more = document.createElement('div');
     more.className = 'opt-key more';
-    more.innerHTML = '<div class="ok-glyph" style="background:#8b92a0">…</div><div class="ok-txt"><div class="ok-name">更多</div><div class="ok-cat">'+(opts.length-8)+' 项</div></div>';
+    more.innerHTML = '<div class="ok-glyph" style="background:#8b92a0">…</div><div class="ok-txt"><div class="ok-name">更多</div><div class="ok-cat">'+restN+' 项</div></div>';
     more.addEventListener('click', openMoreModal);
     wrap.appendChild(more);
   }
@@ -796,6 +966,11 @@ function renderRoom(){
 function optionList(){
   const opts = [];
   for(const o of OBJECTS){
+    if(o.dynamic){
+      if(!G.toy) continue;               /* 没有玩具就没有这个格子 */
+      opts.push({ kind:'toy', ref:o, name:o.name, glyph:o.glyph, cat:o.cat, locked:false, gone:false });
+      continue;
+    }
     opts.push({ kind:'obj', ref:o, name:o.name, glyph:o.glyph, cat:o.cat,
       locked: !!(o.unlockGrowth && G.growth < o.unlockGrowth),
       gone: !!(o.parent && !G.present[o.parent]) });
@@ -803,19 +978,25 @@ function optionList(){
   for(const c of G.todayCarers){
     opts.push({ kind:'carer', ref:c, name:c.name, glyph:c.glyph, cat:c.cat, locked:false, gone:false });
   }
+  for(const o of opts){
+    o.bored = !o.locked && !o.gone && isBored(intKey(o));
+  }
   return opts;
 }
 
-function makeKey(o){
+function makeKey(o, inMore){
   const el = document.createElement('div');
-  el.className = 'opt-key' + (o.locked ? ' locked':'') + (o.gone ? ' absent':'');
+  el.className = 'opt-key' + (o.locked ? ' locked':'') + (o.gone ? ' absent':'') + (o.bored ? ' bored':'');
   const c = CATS[o.cat];
-  const catLab = o.locked ? '？' : (o.gone ? '不在家' : c.name);
+  const catLab = o.locked ? '？' : (o.gone ? '不在家' : (o.bored ? '腻了' : c.name));
   el.innerHTML =
     '<div class="ok-glyph" style="background:'+c.color+'">'+o.glyph+'</div>'+
-    '<div class="ok-txt"><div class="ok-name">'+o.name+'</div><div class="ok-cat">'+catLab+'</div></div>';
+    '<div class="ok-txt"><div class="ok-name">'+o.name+'</div><div class="ok-cat">'+catLab+'</div>'+
+    (o.bored ? '<div class="ok-bored">点它＝没意思</div>' : '')+'</div>';
   el.addEventListener('click', () => {
-    if(o.kind === 'carer') observeCarer(o.ref, el);
+    if(o.bored && inMore){ observeBored(o, el); }
+    else if(o.kind === 'carer') observeCarer(o.ref, el);
+    else if(o.kind === 'toy') observeToy(o.ref, el);
     else observe(o.ref, el);
     closeMoreModal();
   });
@@ -825,7 +1006,10 @@ function makeKey(o){
 function openMoreModal(){
   const grid = $('#moreGrid');
   grid.innerHTML = '';
-  for(const o of (G._opts||[]).slice(8)) grid.appendChild(makeKey(o));
+  const opts = G._opts || [];
+  const active = opts.filter(o => !o.bored);
+  const rest = active.slice(8).concat(opts.filter(o => o.bored));
+  for(const o of rest) grid.appendChild(makeKey(o, true));
   $('#moreModal').classList.remove('hidden');
 }
 function closeMoreModal(){ const m=$('#moreModal'); if(m) m.classList.add('hidden'); }
@@ -847,6 +1031,7 @@ function renderLog(target, mems){
     if(m.irrelevant) extra = '<span class="irrelevant">与你无关</span>';
     if(m.kind === 'absent') extra = '<span class="irrelevant">不算了解</span>';
     if(m.kind === 'hijack') extra = '<span class="irrelevant">身不由己</span>';
+    if(m.kind === 'bored') extra = '<span class="irrelevant">看过了，没意思</span>';
     d.innerHTML = '<div class="who">第 '+m.day+' 天 · '+m.src+extra+'</div><div>'+m.text+'</div>';
     box.appendChild(d);
   }
@@ -867,6 +1052,7 @@ function showToast(m){
   if(m.irrelevant) extra = '<span class="irrelevant">与你无关</span>';
   if(m.kind === 'absent') extra = '<span class="irrelevant">不算了解</span>';
   if(m.kind === 'hijack') extra = '<span class="irrelevant">身不由己</span>';
+  if(m.kind === 'bored') extra = '<span class="irrelevant">看过了，没意思</span>';
   t.innerHTML = '<div class="who">第 '+m.day+' 天 · '+m.src+extra+'</div><div>'+m.text+'</div>';
   host.appendChild(t);
   requestAnimationFrame(() => t.classList.add('show'));
@@ -939,6 +1125,9 @@ function tryHijack(el){
 }
 
 function observe(obj, el){
+  /* 玩具等动态格走专属分支 */
+  if(obj.dynamic){ observeToy(obj, el); return; }
+
   /* —— 1. 抱起干预：注视前先判定 —— */
   if(!obj.parent){
     if(tryHijack(el)) return;
@@ -946,9 +1135,10 @@ function observe(obj, el){
 
   /* —— 2. 父母不在家：空置细节，不算了解 —— */
   if(obj.parent && !G.present[obj.parent]){
-    const idx = obj.absentPool.map((_,i)=>i);
-    const e = drawLine('absent_'+obj.id, obj.absentPool, idx);
-    addMem({ day:G.day, src:obj.name + '（不在家）', text:e.text, kind:'absent', irrelevant:true });
+    const pool = G.tpl.special==='orphan' ? ORPHAN_POOL : obj.absentPool;
+    const idx = pool.map((_,i)=>i);
+    const e = drawLine('absent_'+obj.id, pool, idx);
+    addMem({ day:G.day, src:obj.name + (G.tpl.special==='orphan' ? '（空白）' : '（不在家）'), text:(e&&e.text)||e, kind:'absent', irrelevant:true });
     flash(el); consumeAction();
     return;
   }
@@ -974,6 +1164,8 @@ function observe(obj, el){
     .map(x => x.i);
   const e = drawLine(obj.id, obj.pool, eligibleIdx);
 
+  touchInterest(obj.id);
+  G.seenCats[obj.cat] = (G.seenCats[obj.cat]||0) + 1;
   G.focus[obj.cat] += 1;
   if(obj.parent) G.know[obj.parent] += 1;
   if(obj.favor === 'pet'){
@@ -1000,6 +1192,8 @@ function observeCarer(carer, el){
   const idx = carer.pickTexts.map((_,i)=>i);
   const e = drawLine('care_'+carer.type, carer.pickTexts, idx);
   const txt = (e && e.text) || e;
+  touchInterest('care_'+carer.type);
+  G.seenCats[carer.cat] = (G.seenCats[carer.cat]||0) + 1;
   G.focus[carer.cat] += 1;
   G.knowCare[carer.type] = (G.knowCare[carer.type]||0) + 1;
   addMem({ day:G.day, src:carer.name, text:txt, kind:'obs' });
@@ -1007,6 +1201,88 @@ function observeCarer(carer, el){
   flash(el);
   maybeEvent();
   consumeAction();
+}
+
+/* 注视玩具：有概率弄坏（坏后概率减半但不为零）；坏后看家庭反应 */
+function observeToy(obj, el){
+  if(tryHijack(el)) return;
+  touchInterest(obj.id);
+  G.seenCats[obj.cat] = (G.seenCats[obj.cat]||0) + 1;
+  G.focus[obj.cat] += 1;
+  if(!G.toyBroken){
+    if(Math.random() < G.toyBreakP){
+      G.toyBroken = true;
+      G.toyBreaks += 1;
+      G.toyBreakP = Math.max(0.03, G.toyBreakP * 0.5);   /* 降但不为零 */
+      addMem({ day:G.day, src:'意外', text:pickUnused('toy_break', TOY_BREAK_EVENTS), kind:'event' });
+      /* 谁带孩子的家庭说了算：拮据家庭东西金贵，骂得狠；没人管教的越闹越欢 */
+      const strict = G.family.level==='拮据' ? 0.7 : (G.tpl.special==='orphan' ? 0.35 : 0.45);
+      if(Math.random() < strict && !G.scolded){
+        G.scolded = true; G.trauma += 1; G.toyNever = true;
+        addMem({ day:G.day, src:'被斥责', text:pickUnused('scold', SCOLD_POOL), kind:'event' });
+      } else if(Math.random() < 0.5){
+        G.spoiled += 1;
+        addMem({ day:G.day, src:'没人说你', text:'东西坏了，没有一个人吭声。你从中读出了一点允许的味道，开始收不住手。', kind:'event' });
+      }
+    } else {
+      addMem({ day:G.day, src:'玩具', text:pickUnused('toy', TOY_POOL), kind:'obs' });
+    }
+  } else {
+    addMem({ day:G.day, src:G.toy + '（坏了）', text:pickUnused('toy_broken', TOY_BROKEN_POOL), kind:'obs' });
+  }
+  G.observeCount += 1;
+  flash(el);
+  maybeToyReplenish();
+  consumeAction();
+}
+
+/* 坏了之后：没被禁止的家庭，可能有人再给一个 */
+function maybeToyReplenish(){
+  if(!G.toyBroken || G.toyNever || G._toyGifted) return;
+  if(Math.random() < 0.35){
+    G.toyBroken = false;
+    G._toyGifted = true;
+    G.toy = pick(['磨圆边的布球','掉漆小汽车','竹编小筐','半个乒乓球','会叫的木哨']);
+    G.spoiled += 1;
+    addMem({ day:G.day, src:'新玩具', text:'不知是谁又塞给你一个，说"旧的不去新的不来"。你把这句话和手心一起收下了。', kind:'grow' });
+  }
+}
+
+/* 从「…」里主动点腻味的格子：得到的是"看过了，没意思" */
+function observeBored(o, el){
+  const k = intKey(o);
+  const src = o.kind==='carer' ? o.ref.name : o.ref.name;
+  addMem({ day:G.day, src:src + '（已看过）', text:pickUnused('bored_'+k, BORED_POOL), kind:'bored', irrelevant:true });
+  G.judge[k] = 'bored';
+  G.boredHits += 1;
+  touchInterest(k);
+  flash(el);
+  consumeAction();
+  renderAll(); renderRoom();
+}
+
+/* 抓周：完全随机不可控，但会被"注视足迹 / 兴趣值 / 没见过的类别"暗中加权 */
+function rollZhuazhou(){
+  const weights = ZHUAZHOU_ITEMS.map(it => {
+    let w = 1;
+    w += (G.focus[it.cat]||0) * 0.35;                      /* 之前注视多了这类 */
+    w += (G.seenCats[it.cat] ? 0 : 1.6);                   /* 没见过的类别更勾人 */
+    w += Math.random() * 2.2;                              /* 不可控的底噪 */
+    return { it, w };
+  });
+  const total = weights.reduce((s,x)=>s+x.w,0);
+  let r = Math.random()*total, sel = weights[0].it;
+  for(const x of weights){ r -= x.w; if(r<=0){ sel = x.it; break; } }
+  G.zhuazhou = sel;
+  G.seenCats[sel.cat] = (G.seenCats[sel.cat]||0) + 1;
+  G.focus[sel.cat] += 1;
+  /* 拮据家庭未必让你把东西拿回家 */
+  if(G.family.level==='拮据' && Math.random()<0.4){
+    G.toyNever = true;
+    return '你一把抓走了「'+sel.item+'」举着不放，却被大人掰开手指放了回去——"这东西不是给你玩的。"你盯着桌上的那件东西看了很久，第一次明白"够不着"。';
+  }
+  G.toy = sel.toy;
+  return '满桌东西随你挑，你爬过去，一把攥住「'+sel.item+'」。'+sel.text+' 它从此归你，成了你的第一件玩具。';
 }
 
 /* 固定字符串池也用不放回（兼容字符串数组与 {text} 对象数组） */
@@ -1019,7 +1295,7 @@ function pickUnused(key, pool){
 function consumeAction(){
   G.action += 1;
   if(G.action >= PER_DAY){ endDay(); }
-  else { renderAll(); }
+  else { renderAll(); renderRoom(); }
 }
 
 function flash(el){
@@ -1061,8 +1337,13 @@ function endDay(){
 
   const ov = document.createElement('div');
   ov.className = 'overlay';
-  ov.innerHTML = '<div class="box"><h2>第 '+G.day+' 天</h2><p class="center">'+msg+
-    '</p><br><button class="btn">继 续</button></div>';
+  let zzHtml = '';
+  if(G.growth === 1 && !G.zhuazhou){
+    const zzMsg = rollZhuazhou();
+    addMem({ day:G.day, src:'抓周', text:zzMsg, kind:'grow' });
+    zzHtml = '<h2 style="margin-top:14px;">抓 周</h2><p>'+zzMsg+'</p>';
+  }
+  ov.innerHTML = '<div class="box"><h2>第 '+G.day+' 天</h2><p class="center">'+msg+'</p>'+zzHtml+'<br><button class="btn">继 续</button></div>';
   document.body.appendChild(ov);
   ov.querySelector('button').addEventListener('click', () => { ov.remove(); renderAll(); renderRoom(); });
   renderAll(); renderRoom();
@@ -1088,7 +1369,11 @@ function finish(){
     personas.appendChild(note);
   }
   let shallowNote = '';
-  if(G.caregivers.length){
+  if(G.tpl.special==='orphan'){
+    shallowNote = ' · 你在集体里长大，"家"对你是一份没有寄件人的登记表';
+  } else if(G.tpl.special==='leftbehind'){
+    shallowNote = ' · 你对父母的记忆全是电话里的，抱大你的是' + (CARE_TYPES[(G.caregivers[0]||{}).type] ? CARE_TYPES[G.caregivers[0].type].name : '老人');
+  } else if(G.caregivers.length){
     const best = Object.entries(G.knowCare).sort((a,b)=>b[1]-a[1])[0];
     if(best && best[1] >= 2) shallowNote = ' · 抱大你的还有' + CARE_TYPES[best[0]].name;
   } else if(G.tpl.name==='单薪忙碌型' && G.know.father <= 1){
@@ -1096,6 +1381,9 @@ function finish(){
   } else if(G.know.father < G.know.mother - 2){
     shallowNote = ' · 你更熟悉母亲，父亲更像一张常不在的椅子';
   }
+  if(G.trauma > 0) shallowNote += ' · 一次弄坏东西换来的训斥，让你此后伸手前都会先停半秒';
+  if(G.spoiled >= 2) shallowNote += ' · 没有人为你立过规矩，你把"想要"当成天经地义';
+  if(G.boredHits >= 3) shallowNote += ' · 你过早地给很多东西盖过"没意思"——眼界宽了，耐心薄了';
   $('#endFamLine').textContent =
     '出生于一个' + G.family.level + '的「' + G.tpl.name + '」家庭 · 父亲是' + G.family.father + '，母亲是' + G.family.mother + shallowNote;
 
@@ -1104,7 +1392,9 @@ function finish(){
     statCard(G.observeCount,'次注视') +
     statCard(G.hijackCount,'次被抱起') +
     statCard(G.know.father + ' / ' + G.know.mother,'对父/母的熟悉度') +
-    statCard(Object.values(G.knowCare).reduce((s,v)=>s+v,0),'对照看人的熟悉度');
+    statCard(G.zhuazhou ? G.zhuazhou.item : '—','抓周抓到的东西') +
+    statCard(G.boredHits,'次"没意思"') +
+    statCard((G.trauma>0?'有':'无')+' / '+(G.spoiled>=2?'野':'乖'),'创伤 / 性情');
 
   renderLog('#endMem', G.mem);
 
@@ -1137,8 +1427,21 @@ $('#moreModal').addEventListener('click', e => { if(e.target === $('#moreModal')
 
 /* ================= 流程 ================= */
 
+let START_MODE = 'normal';
+function bindMode(id, mode){
+  const btns = ['mpNormal','mpLeft','mpOrphan'].map(x => document.getElementById(x));
+  const b = document.getElementById(id);
+  if(!b) return;
+  b.addEventListener('click', () => {
+    START_MODE = mode;
+    btns.forEach(x => x && x.classList.remove('on'));
+    b.classList.add('on');
+  });
+}
+bindMode('mpNormal','normal'); bindMode('mpLeft','leftbehind'); bindMode('mpOrphan','orphan');
+
 function startGame(){
-  newGame();
+  newGame(START_MODE);
   closeMoreModal();
   $('#titleScreen').classList.add('hidden');
   $('#endScreen').classList.add('hidden');
