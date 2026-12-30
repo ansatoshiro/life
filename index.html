@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="人生">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-<title>人生 · 观察原型 v0.8</title>
+<title>人生 · 观察原型 v1.1f</title>
 <style>
   :root{
     --bg:#f4f5f7; --card:#ffffff; --ink:#22262c; --sub:#6b7280; --line:#e5e7eb;
@@ -202,7 +202,15 @@
   #endScreen .stat .n{font-size:22px; font-weight:700;}
   #endScreen .stat .k{font-size:12px; color:var(--sub); margin-top:2px;}
 
-  /* ---------- 触控与移动端适配 ---------- */
+    /* ---------- 动作模式栏 ---------- */
+  .mode-bar{display:grid; grid-template-columns:repeat(4,auto); justify-content:start; gap:6px; margin-bottom:8px;}
+  .mode-btn{border:1px solid var(--line); background:var(--card); color:var(--sub); border-radius:999px;
+    font-size:13px; padding:5px 18px; cursor:pointer; letter-spacing:2px;}
+  .mode-btn.on{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .mode-btn.g{opacity:.35; cursor:not-allowed; text-decoration:line-through;}
+  .grayopt{opacity:.35 !important; cursor:not-allowed !important; pointer-events:none;}
+
+/* ---------- 触控与移动端适配 ---------- */
   .obj, .btn, button{touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
   .opt-key{touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
   body{min-height:100vh; min-height:100svh;}
@@ -243,7 +251,7 @@
 <div id="titleScreen" class="screen">
   <h1>人 生</h1>
   <div class="sub">
-    观察原型 · v0.8<br>
+    观察原型 · v1.1f（特质重定义·ADHD拒看腻味）<br>
     人的一生从一开始就在不断改变。<br>
     你只需要盯着你想看的东西——你看到了其中的什么，将决定你成为什么样的人。
   </div>
@@ -255,12 +263,24 @@
     · 大人不在家时，你只能看见<b>他留下的痕迹</b>，那不等于了解他。<br>
     · 父母都不在的日子，会有<b>亲戚或保姆</b>来照看你——被谁抱起，感觉完全不同。<br>
     · 你随时可能被<b>一把抱起</b>——婴儿的身不由己，从注视开始。<br>
+    · 婴儿期可以<b>主动哭闹</b>：哭必有抱，抱你的人印象加倍；哭得太频繁会被无视，从此<b>哭闹禁用、自己憋着</b>。<br>
+    · 你人在哪儿，才够得着哪儿的人——<b>在家时，园里的伙伴一律够不着</b>。<br>
+    · <b>ADHD</b> 是天生的（约每八局一个）：热度降得快，要隔三步才回暖——而且<b>拒绝回头</b>再看没意思的东西。<br>
+    · 家底宽裕、哭有人应、摔了没人罚——三样凑齐，会长成<b>熊孩子</b>。<br>
+    · ADHD 和熊孩子在园里多一个<b>吵闹</b>按钮：全班看你，有人捧场，有人记恨。<br>
     · 记忆碎片会<b>短暂浮出后消失</b>，想回看就点开右侧的<b>悬浮窗</b>。<br>
     · 看多了会<b>腻</b>：腻味的格子会自己收进「…」，从那里点它算"看过了，没意思"。<br>
     · 会爬之后有<b>抓周</b>：你伸手抓什么，一半由不得你。<br>
     · 家当里可能有<b>玩具</b>——它会坏，你可能因此被骂，也可能因此无法无天。<br>
-    · 原型覆盖 <b>3 天 × 每天 6 次注视</b>，结局按你的<b>关注倾向</b>评定。<br>
+    · <b>第 4 天起进入童年期</b>：父母在场率决定<b>寄养制/接送制</b>幼儿园，收入决定园子档次；注视变为<b>主动/被动接触</b>。<br>
+    · 原型覆盖 <b>7 天 × 每天 6 步</b>，结局按你的<b>关注倾向</b>评定。<br>
     · 手机上可用浏览器菜单「<b>添加到主屏幕</b>」，之后像独立 App 一样随时点开试玩。
+  </div>
+  <div class="modePick">
+    <span class="mlab">性别（影响别人怎么看你）：</span>
+    <button class="mp on" id="gRandom" type="button">随机</button>
+    <button class="mp" id="gBoy" type="button">男孩</button>
+    <button class="mp" id="gGirl" type="button">女孩</button>
   </div>
   <div class="modePick">
     <span class="mlab">开局（默认随机家庭）：</span>
@@ -307,8 +327,11 @@
         <div class="fam-row">
           <div class="fam-cell full"><div class="k">玩具</div><div class="v" id="famToy">—</div></div>
         </div>
+        <div class="fam-row hidden" id="famKGRow">
+          <div class="fam-cell full"><div class="k" id="famKGk">幼儿园</div><div class="v" id="famKG">—</div></div>
+        </div>
         <div class="fam-row">
-          <div class="fam-cell full"><div class="k">婴儿状态</div><div class="v" id="famBaby">—</div></div>
+          <div class="fam-cell full"><div class="k" id="famBabyK">婴儿状态</div><div class="v" id="famBaby">—</div></div>
         </div>
       </div>
 
@@ -365,6 +388,7 @@
 <!-- ============ 注视选项 · 底部固定九宫格 ============ -->
 <div id="focusDock" class="hidden">
   <div class="dock-inner">
+    <div class="mode-bar hidden" id="modeBar"></div>
     <div class="dock-keys" id="dockKeys"></div>
     <div class="dock-cap">注 视 选 项 · 点一格看一次</div>
   </div>
@@ -379,6 +403,7 @@
 </div>
 
 <script>
+
 'use strict';
 
 /* ================= 数据 ================= */
@@ -525,7 +550,7 @@ const BABY_MOODS = [
   { text:'心情不错，手舞足蹈' }
 ];
 
-const PER_DAY = 6, TOTAL_DAYS = 3;
+const PER_DAY = 6, TOTAL_DAYS = 7;   /* 前三天婴儿期，第 4-7 天第二幕·童年期 */
 
 /* —— 玩具与抓周文本池 —— */
 const TOY_POOL = [
@@ -738,6 +763,1010 @@ const PERSONA = {
   '世界': { title:'望着远处的人', color:'var(--c-shi)', text:'你看了很多和你无关的事：伞、新店、赶路的人。你的一生因此比房间更宽。不过记得偶尔收回目光，身边也有人正在等你看他。' }
 };
 
+/* ================= 第二幕 · 正式词库 v1.0（数据层，只改本文件即可调文案） ================= */
+
+/* —— 注视池（保守观察，人人可用）每池≥6 —— */
+const LOOK_POOL = {
+h_father:[
+ '他坐在床沿抽一根烟，烟灰落进鞋面也没察觉。',
+ '你看见他后颈有一块晒脱的皮，红得很亮。',
+ '他把工资数了两遍，抽出一半塞进铁盒。铁盒你打不开。',
+ '他对着门口换鞋，换了两次，第二次把鞋带系得很紧。',
+ '他打呼。你盯着他下巴那块胡青看了很久。',
+ '他醒着的时候反而安静，像一件被摆错位置的家具。'],
+h_mother:[
+ '她在灯下缝你开口的书包，咬线头的方式和剥蒜一样。',
+ '她哼了半句歌，唱到一半自己停住，像想起这事没用处。',
+ '她把好吃的留到馊掉，再把馊的倒掉，动作没有一点犹豫。',
+ '她跟邻居学了一个新词，走路时小声念，念给自己听。',
+ '她睡着后手还半攥着，像攥着一根看不见的什么东西。',
+ '她照镜子只看牙和头发，不看整张脸。'],
+h_toy:[
+ '玩具靠在桌腿，少了一只轮，还在你昨夜放的位置。',
+ '你盯着它，它没有声音。没有声音的东西最老实。',
+ '它身上有你的牙印，也有别人孩子的牙印。',
+ '太阳挪过来，把它半边照得发白，另外半边还是脏的。',
+ '你想不起来上一次玩它是哪天，只记得它一直是坏的。',
+ '一只苍蝇落在它上面，把你吓一跳。'],
+h_yard:[
+ '楼道声控灯坏了，你数着台阶练胆量，数到七就忘。',
+ '墙皮脱出一块小孩的形状。你看了它一个下午。',
+ '邻居家炒辣椒，呛得整条楼道都在咳嗽。',
+ '门口那双少一只的高跟鞋还在，没人来认领。',
+ '太阳把院子的影子拉长，蚂蚁的队伍也跟着拉长。',
+ '邮筒绿得发旧，你往里看了三次，只有一次有信。'],
+h_kid:[
+ '他在楼下拍球，球的响声隔两层楼板才到你耳朵里。',
+ '他从口袋掏出一把糖，先数了数，又按原样装回去。',
+ '他看见你就跑，跑两步又回头看你跟没跟上来。',
+ '他换了一颗门牙，笑起来像个豁了口的秘密。',
+ '他手上的墨渍洗不掉，他就把笔也沾着洗。',
+ '他把纸飞机掷上楼顶，落下来时已经成了纸。'],
+h_cabinet:[
+ '柜子顶层有个月饼盒，铁皮的，谁都没打开过。',
+ '柜门合页松了，你每次看它都歪着，像随时要倒。',
+ '樟脑味从缝里漏出来，闻久了觉得家里像冬天。',
+ '柜脚的灰里躺着一枚硬币，年份你还不认识。',
+ '你数过柜门上的木纹，第七遍的时候数乱并睡着了。',
+ '柜子最深处有一沓纸，纸上是照片里不认识的人。'],
+k_teacher:[
+ '她把教具摆齐，趁没人时自己先试了一遍。',
+ '她表扬人的时候看眼睛，批评人的时候看地面。',
+ '她的袖口沾了水彩，红一块蓝一块，洗过一次没洗掉。',
+ '她念名字时会先顿半拍，像在跟谁打招呼。',
+ '她也有不会的题——她问隔壁班老师时站得很直。',
+ '放学时她瘫在椅子上笑了一下，和白天不是同一个人。'],
+k_kidA:[
+ '阿满把蜡笔按长短排好，用最短的那支画最长的线。',
+ '他午睡时睁眼，发现全班的鞋都朝一个方向。',
+ '他讲恐龙，讲到三角龙就忘词，改用脑袋撞墙补戏。',
+ '他输了游戏不哭，绕着操场走，走得很慢，等人追。',
+ '他把早餐的馒头掰一半，另一半在袖子里捂凉了。',
+ '他的名字写在作业本最上格，写得比作业认真。'],
+k_kidB:[
+ '小菊给每个布娃娃起了名字，没有一个重名。',
+ '她排队永远站第二个，谁插队她就看着那个人。',
+ '她把贴纸用完了，把贴纸的纸也贴在手背上。',
+ '她哭不出声音，肩膀先动起来，像风里的草。',
+ '她跳绳总是踩绳，踩了也不恼，重新捋一遍头发。',
+ '她的水壶是粉色的，盖子那里缠了一圈胶布。'],
+k_box:[
+ '积木筐最底下压着一块别人不要的半截尺。',
+ '筐里少了三块积木，你怀疑是上一届的孩子带走的。',
+ '拼图永远差一片，那一片在谁家里，你不知道。',
+ '木马的鬃毛被扯秃了一块，秃的地方最多人摸。',
+ '你把小车排成一排，第二天发现队形被谁推乱了。',
+ '筐底有颗玻璃球，蓝的，谁都没认出它是弹珠。'],
+k_bed:[
+ '床单上有别的孩子留下的印子，淡得像雪。',
+ '你的小被子洗得太勤，领口已经薄得透光。',
+ '枕头底下藏着一颗糖，糖纸粘住了，你贴颊放回去。',
+ '你量过床的长度，十九拃。下个月变成十八拃。',
+ '床脚的漆磕掉一块，露出木头本来的白。',
+ '你把鞋摆床边，鞋尖朝外，是生活老师教的规矩。'],
+k_yard2:[
+ '滑梯的铁杆夏天烫，冬天冰，春天刚刚好，没人。',
+ '操场的白线被踩成了灰线，灰线上照样有人跳房子。',
+ '沙坑边上种了一排槐树，槐花落进沙里没人捡。',
+ '秋千只剩一个，另外两个的链条被拆走补了别处。',
+ '墙角有一窝蚂蚁，你蹲看时老师也在蹲着看别的。',
+ '跑操的哨声把影子都吓短了半截。'],
+k_sink:[
+ '洗手池的水龙头要拧两圈才有水，全班都知道，只有新生被烫过。',
+ '肥皂盒是共用的一块，中间被抠出了指印的沟。',
+ '你的毛巾挂在小象挂钩上，小象的鼻子掉了。',
+ '你学拧毛巾，拧出来的水砸回自己鞋上。',
+ '池底的茶叶渣滤网三天一换，你偷偷数过天数。',
+ '冬天龙头滴水成冰凌，你掰了一根含在嘴里。'],
+k_wall:[
+ '作品墙上有幅画只画了半边，老师说留白也是画。',
+ '你的小红花贴到第七朵，开始数别人的。',
+ '墙报换了又换，旧浆糊底下压着前年的春联。',
+ '有幅全家福画了六个人，老师说你家几口人——他数错了。',
+ '你够不到最高一排，垫脚时碰到一颗图钉。',
+ '照片里你在笑，你完全不记得那个上午。'],
+w_curtin:[
+ '光从窗帘缝漏进来，正好搭在床栏上，像一条暖的河。',
+ '天没亮透，窗帘的布先变蓝，再变灰。',
+ '缝里能看见院子里那棵树，树上有鸟，鸟不叫。',
+ '你把手伸进光里，手掌的影子投在对面的被子上。',
+ '每天那道光都挪早一点点，像赶着去占位置。',
+ '窗帘钩缺一个，布就歪着，没人觉得不妥。'],
+w_pillow:[
+ '枕边有根头发，很长，不是你的。',
+ '你摸到枕芯里一小团结块的棉，揪不出来，就放弃了。',
+ '枕边放着一只鞋，另一只在床的另一头。',
+ '枕头上有淡淡樟脑味，是叠被子的老师留下的。',
+ '你每晚把被子掖进身下，掖得比生活老师还紧。',
+ '枕角绣着园里的名字，线头翘着，你叫不出那个园。'],
+w_aunt:[
+ '她查铺时先摸你的额头，手比温度计准。',
+ '她给每个哭的孩子都发过一块饼，饼是同一块掰的。',
+ '她坐在床沿缝被角，针在头发上蹭一下再扎。',
+ '她说梦话，说的是老家话，你听不懂但觉得在点名。',
+ '她的围裙口袋叮当响，装的都是别人掉的扣子。',
+ '她把最后一床新被让给新来的小孩，自己盖旧的。'],
+w_bucket:[
+ '你的毛巾角上绣着编号，四十七。',
+ '盆底有一道裂缝，水会留一条线给你看。',
+ '你把袜子在盆里摆成两只船，然后洗掉。',
+ '盆沿磕掉瓷的白点，像谁给你留的记号。',
+ '你照着水面练龇牙，练熟了也没给谁看。',
+ '盆和隔壁床的盆叠在一起，瓷碰瓷，很响。'],
+w_line:[
+ '你站在队伍中段，前后都比你高半头。',
+ '楼梯拐角有一只壁虎，只在下楼时看得见。',
+ '前面小孩的后脑勺有块胎记，你天天数它的毛。',
+ '队伍拐弯，队伍就折起来，像一条听话的布。',
+ '有人在队尾系鞋带，整条队伍就慢了一拍。',
+ '你学会了等。等你还不太明白这三个字的重量。'],
+w_stair:[
+ '早上的楼梯凉，你光脚踩过一次，被喊住。',
+ '台阶第三级有个豁口，你每次跨过去。',
+ '扶手比你的头顶矮，全园的孩子都抓着它滑。',
+ '有人在台阶上丢了一颗扣子，扣子也在排队。',
+ '从二楼望下去，操场小得像一幅画。',
+ '你数台阶，数到十四，忘了，重数，还是十四。'],
+n_light:[
+ '熄灯之后，黑暗不是全黑，窗边那块能看出蓝。',
+ '你的眼睛适应黑暗之后，看见了白天看不见的灰。',
+ '月亮挪过窗棂要很久，你陪它挪到一半就睡了。',
+ '你盯着自己的手，手慢慢变成一截影子。',
+ '黑里有好多声音，白天它们都躲着。',
+ '你学会在黑暗里找门，门永远比想象中近。'],
+n_sound:[
+ '上铺翻身，床板咯吱，像小动物的叫。',
+ '有人在被子里吸鼻子，吸了三下停了。',
+ '暖气管咔哒一响，全宿舍都静了一下。',
+ '门轴那边有脚步，很轻，是查夜的老师。',
+ '对面床的小孩说梦话，说的是数字。',
+ '老鼠在墙里走，走得比谁都理直气壮。'],
+n_dream:[
+ '你梦见自己够那半块糖，总差一寸，醒来嘴是甜的。',
+ '梦里的院子比真的院子大，大得没有门。',
+ '你梦见母亲来接你，她手里拎着菜，这细节是真的。',
+ '梦到父亲笑，你醒来确认过他是真的会笑的人。',
+ '你从梦里带出来一句儿歌，白天怎么也想不起调。',
+ '半梦半醒时床栏变成滑梯，你顺着它滑到天亮。'],
+n_guard:[
+ '手电的光柱扫过床缝，在你枕边停了一下，走了。',
+ '被查夜的光照过的人，都学会了闭眼装睡。',
+ '光柱后跟着一身凉风，风里有樟脑味。',
+ '那束光比大人的话可靠，它每个月都来。',
+ '你偷偷眯眼看过一次，光里全是灰。',
+ '手电筒熄了，黑暗回来，比刚才更黑。'],
+n_pillow2:[
+ '枕头底下的弹珠已经硌出印子，你不打算挪。',
+ '你藏了饼干，第二天碎成一口袋沙。',
+ '底下还有张糖纸，你收集的是糖纸不是糖。',
+ '那颗珠是捡的，不是你的，但你已经把它当你的。',
+ '你往里塞了一根头发，给自己留的记号。',
+ '夜里你把被子也掖进去，压在枕头底下，怕它跑。'],
+n_lamp:[
+ '路灯把树影投在天花板上，像养了一缸看不见的鱼。',
+ '那盏灯每晚都亮，你觉得它是留着等谁的。',
+ '有一晚它坏了，第二天全宿舍都在议论，像议论一个人。',
+ '灯下有人下棋，人影叠成人影，你看到熄灯。',
+ '蛾子绕灯，撞得很闷，你替它疼。',
+ '路灯把你的窗照成一小块旧照片。'],
+other:[
+ '你看向别处，别处没有名字。',
+ '余光里有个东西动了一下，你没让它动第二下。',
+ '你看的是空气，空气里有饭味，是隔壁厨房的。',
+ '你盯住一个亮点，亮点慢慢散成一片灰。',
+ '你想看什么？想不起来，就继续看。',
+ '你看了一会儿墙。墙也看你一会儿。'],
+};
+
+/* —— 触碰池（关键对象每池6条；其余按类别兜底） —— */
+const TOUCH_POOL = {
+h_father:[
+ '你伸手摸他的寸头，扎手。他哼了一声，没醒。',
+ '你拽他的衣角，衣角在你手里，人还在三米外。',
+ '你的手指头嵌进他掌心的老茧里，那层皮是热的。',
+ '你扳他的鞋带，扳开了。他第二天穿出去才发现。',
+ '你摸到他后颈那块脱皮，他猛地一缩，看你的眼神像被烫了。',
+ '你趴在他背上，把他的耳朵捂热了。他说"下去"，语气是笑的。'],
+h_mother:[
+ '你把脑袋拱进她胳膊窝，她手上的活停了三秒才继续。',
+ '你捏她的小指，她由你捏着，针脚歪了一截。',
+ '她的围裙口袋你翻了个遍：线、顶针、半块糖。',
+ '你摸她的脸，手上有她刚洗过菜的凉水味。',
+ '你抓她的头发编成绳，编完她照镜子，骂了一句，笑的。',
+ '你把她的拖鞋摆正，摆完自己又踩歪，来回三次，她看着没吭声。'],
+h_toy:[
+ '你把玩具举到眼前，它比记忆里轻。',
+ '你抠它掉漆的地方，指甲缝里塞进一点白。',
+ '你把它按进水杯，捞出来它更沉了。',
+ '你顺着它断掉的轮子摸了一圈，像摸一道伤口。',
+ '你把它摆在桌沿，推下去，听它落地的声音，再捡回来。',
+ '你抱着它睡了一午，醒来它在枕头上压出一道印。'],
+h_kid:[
+ '你伸手碰他的球，球纹丝不动，他的手先动了。',
+ '你把糖接过来，剥开，还他一半。',
+ '你拽他袖子比身高，他比你矮半指，不服，踮脚。',
+ '你摸他豁了口的门牙，他躲，两个人都笑。',
+ '你抢过他的纸飞机展开，看见角上写着别人的名字。',
+ '你和他十指相扣了一下就松了，谁都没提。'],
+k_teacher:[
+ '你帮她抱起一摞作业本，最上面那本写着你的名字。',
+ '你摸她袖口的水彩，蹭了一点蓝在你指肚上，她假装没看见。',
+ '她把红花递给你，你捏着花的边，捏皱了。',
+ '你拽她的教鞭不放，全班看着，她轻轻掰开你的手。',
+ '你摸她桌上的扩音喇叭，它嗡地响了一声，她吓得肩膀一跳。',
+ '你替她把门顶了三秒，她说了句"谢谢"，你说不用谢。'],
+k_kidA:[
+ '你把半块馒头塞给他，他接了，咬得很大声。',
+ '你掰他的蜡笔， 最短那支掰成两支，一人一支。',
+ '你俩脑袋碰在一起看同一本画册，谁也不让。',
+ '你按住他要跑的头，他反手把你按倒在垫子上。',
+ '你摸他新结的痂，他嘶了一声，没躲。',
+ '你俩叠罗汉，压在最底下的那个笑得喘不上气。'],
+k_kidB:[
+ '你把贴纸揭下来贴在她手背上，她没舍得揭。',
+ '你替她够第二个杠，她抓住你的手，抓住就不放了。',
+ '你捏她的胶布水壶盖，她说别动，声音软得像商量。',
+ '你把她的辫子绕在手指上，绕了三圈，老师说排队伍了。',
+ '她给你一颗糖，你摸到她掌心全是汗。',
+ '你俩共用一条毛巾擦手，擦完各留一半湿印。'],
+k_box:[
+ '你把积木倒出来，哗啦一声，比倒进去痛快。',
+ '你掰下拼图缺的那一角旁边的小刺，藏进兜里。',
+ '你把小车举过头顶当礼炮，砸在自己脚背上。',
+ '你摸到筐底那颗玻璃球，攥出汗，没吭声。',
+ '你把木马的秃鬃毛绕手指，绕紧，疼的是马不是你。',
+ '你两块积木对撞，碎了一块，剩下那块你玩了一下午。'],
+h_yard:[
+ '你把手贴在楼道凉墙上，贴到手心发烫才挪开。',
+ '你抠墙皮那块小孩形状，抠下来一片，按回原位。',
+ '你数邮筒上的铆钉，数到第九颗的时候有人看你。',
+ '你踢那块少鞋的高跟，它在地上翻了个身，还是不走。',
+ '你把手伸进蚂蚁队里，队伍断了两秒，接上了。',
+ '你摇院里的槐树，落的不是花，是虫，你跳开了。'],
+w_aunt:[
+ '你拉住她的围裙角，她边走边让你，像让一棵小树。',
+ '你摸她缝被子的针，她把你的指头一根根掰开。',
+ '你把鼻涕蹭在她袖口，第二天袖口还是那个颜色。',
+ '你往她口袋里塞了颗糖，塞完忘了，她吃到了。',
+ '你抓她手腕看表，表早停了，她由你看。',
+ '她打呼噜你戳她肩膀，她翻个身把你被子掖紧。'],
+};
+const TOUCH_CAT = {
+'人':['你伸手碰了碰，对方躲开一半，又停住，由你碰完。','你拽了一把，力气不大，意思到了。','你把额头抵上去，抵完觉得这样也算说话。','你摸到的地方是热的，你缩了手，又伸回去。','你拍了一下，拍完自己先不好意思。','你抓住不放，直到有人来把你们分开。'],
+'自己':['你把它拿起来，翻面，放下，再拿起来。','你用指头沿它的边摸了一圈，像给它量尺寸。','你把它推到一边，又拖回来。','你抱着它坐了一会儿，什么也没做。','你把它举高看，它比在桌上小多了。','你用指甲刮了刮它，刮出一道浅印。'],
+'理':['你拧了拧，没拧动，算拧过了。','你按了一下，按出声音，你满意了。','你把脸贴上去，凉，贴了很久。','你敲了敲，回声比你想的薄。','你扳它，它纹丝不动，你手疼。','你摸到它的缝，缝里全是你的指纹。'],
+'自然':['你伸手接住它，它从指缝漏下去。','你踩上去，脆的一声，你回头看是谁弄的。','你把脸凑近，闻见一股说不上来的味道。','你追着它的影子跑了半圈，放弃了。','你把手插进风里，风把你的手推动了半下。','你摸了摸，它是湿的，你没再擦。'],
+'世界':['你隔着玻璃按它，按了个白印。','你踮脚够它，够到一半空气。','你指着它问了句什么，没人答。','你把它的位置记下来，下次来确认它还在。','你冲它吹了口气，玻璃上起雾，你抹开看它。','你绕着它走了一圈，圈里就你一个人。'],
+};
+
+/* —— 专注池：盯住一个东西持续消耗一步 —— */
+const FOCUS_POOL = {
+'人':['你盯着他看到第三遍，才看清他耳后有一道疤。','你看他做事看了整段时间：和面、擀皮、下剂子，一步不落。','他讲一件事，你盯他嘴唇，盯到第二遍才听懂。','你看他笑，从嘴角先动起来看到眼睛最后眯上。','你数他眨眼的次数，数到二十一忘了开头。','你看他的手，手比脸老实。'],
+'自己':['你把一件事翻来覆去做了六遍，第六遍才像样。','你盯着自己的脚，脚趾头动了一下，你觉得那是你指挥的。','你把一个动作练到能闭眼做完。','你和自己较劲，较赢了，没人看见。','你把一样东西拆了又装回去，装完多出一个零件。','你练一句话，练到没人听出它本来是磕巴的。'],
+'理':['你把那个机关从开合看到拆解，看出它为什么卡。','你按同一个键按到它承认你。','你把它摆平，差一毫米，你又调了三次。','你弄明白了一件事：它坏的原因比你想的蠢。','你在它身上找到一道别人没发现的缝。','你把它擦干净，擦完认不出它原来是它。'],
+'自然':['你看云从一团看到另一团，中间没眨眼。','你蹲到蚂蚁回窝，蹲到腿麻，值得。','你等到花开，等的过程比开值得。','你听了很久的雨，听到雨替你数了个数。','你看影子转了半圈，一圈是一天，你等不完。','你看水，看到水也看你。'],
+'世界':['你把那面墙从这头看到那头，每块砖都点过头。','你在橱窗前站到店员出来赶你，你赢了半局。','你把路牌上每个字都读了一遍，包括拼音。','你盯着那扇门，盯到有人从门里出来。','你看广告画看到把它背下来，背完忘了。','你把那条街走了个来回，来回都算数。'],
+};
+
+/* —— 随心池：冲动行为，兴趣衰减减半 —— */
+const FREE_POOL = [
+ '你不知道想干什么，于是把最想干的先干了，哪怕只有一秒。',
+ '你抢在念头前面动了手，事后想不起来动机。',
+ '你把三件事同时开头，一件没收尾。',
+ '你忽然大笑，笑声悬在半空没人接。',
+ '你爬上不该爬的东西，爬到一半忘了目的。',
+ '你把口袋里所有东西倒在桌上，倒完一个也不认识。',
+ '你把刚放下的东西又拿起来，如此三次。',
+ '你朝不喜欢的人挥了挥手，挥完想抽自己。',
+];
+
+/* —— 被动接触正式池（mode/know/incLow/incHigh/presLow 为权重标记） —— */
+const PASSIVE2 = [
+ { text:'母亲在园门口多站了一会儿才走，她的背影被你看成一个小黑点。', know:'mother', loc:'kg' },
+ { text:'父亲夜里回来，把饼干塞进你枕头边又走了，饼干渣是你的夜宵。', know:'father', loc:'home' },
+ { text:'费用晚缴了几天，你在走廊多等了十分钟，老师替你打了个圆场。', incLow:true, loc:'kg' },
+ { text:'生活老师把你被角掖了又掖，掖到第四次你睁开眼，她假装在查别人。', mode:'boarder', loc:'kg' },
+ { text:'班车晚点，别的孩子都被接走了，最后上来的是隔壁班的家长。', mode:'commute', loc:'kg' },
+ { text:'家里来了电话，大人的语气不好，你只听见"钱"字出现三次。' },
+ { text:'新书包是亲戚家淘汰的旧货，侧袋里翻出别人孩子的课程表。', incLow:true },
+ { text:'老师当众念了你的名字，说做得好，你的耳朵比脸先红。', loc:'kg' },
+ { text:'父母轮流请假，谁都没来成，散园时你在门房写了张请假条交给自己。', presLow:true, loc:'kg' },
+ { text:'园长来班里检查，夸园里的孩子懂事，你不确定这话是不是对你说的。', incHigh:true, loc:'kg' },
+ { text:'奶奶来园里看你，隔着一排小床，塞给你一兜橘子就走了，橘子凉得像她手。', mode:'boarder', loc:'kg' },
+ { text:'父亲难得请假，站在栏杆外面看了你十分钟，你搭积木的手一直没敢抖。', mode:'boarder', know:'father', loc:'kg' },
+ { text:'托人捎来的换洗衣物，塑料袋上有家的味道，樟脑混着葱花。', mode:'boarder', incLow:true, loc:'kg' },
+ { text:'说好这周来接你，你放学时站到最后一个，看门大爷给你留了半盏灯。', mode:'boarder', presLow:true, fx:{ trauma:1 }, loc:'kg' },
+ { text:'放学回家，桌上多了双新筷子——家里来过客人，谁都没提。', mode:'commute', loc:'home' },
+ { text:'今天接你的是姑姑不是母亲。车上姑姑一直看窗外，没人解释为什么。', mode:'commute', loc:'kg' },
+ { text:'家里在数钱，你进门时声音停了一下，像被谁按了暂停。', mode:'commute', loc:'home' },
+ { text:'母亲今晚没加班，在门口等你，手里拿着你那幅没舍得交给老师的画。', mode:'commute', know:'mother', loc:'home' },
+];/温暖事件（强制选择）：opts 每项 {t 文本, r 反应, fx 结果, grayFor 灰色性格} —— */
+const CLASS_EVENTS = [
+ { id:'grab', title:'抢玩具', text:'大壮把你搭了半天的积木推倒，抓起最上面那块：「这个归我了。」',
+   opts:[
+    { t:'抢回来，推他一把', r:'你俩滚作一团，老师把你们分开，各拍一背灰。', fx:{ trauma:0 }, grayFor:['introvert'] },
+    { t:'大声喊老师', r:'老师来了，积木还给你。大壮瞪你一眼，你躲开了目光。', fx:{ trauma:1 }, grayFor:['brat'] },
+    { t:'不给就不给了', r:'你蹲着重新搭，搭到一半忘了原本要搭什么。', fx:{ trauma:2, bonds:{'大壮':-2} } },
+    { t:'拿别的东西跟他换', r:'你用弹珠换了那块积木，围观的人觉得你做了笔亏本买卖。', fx:{ bonds:{'大壮':1} }, grayFor:['adhd'] },
+   ]},
+ { id:'trip', title:'使绊子', text:'排队下楼梯，有人从后面伸脚，你扶住栏杆才没滚下去。回头看，谁也说不清是谁。',
+   opts:[
+    { t:'当场质问身后的人', r:'那人矢口否认。楼梯口围了一圈人，最后被老师哄散。', fx:{ trauma:1 }, grayFor:['introvert'] },
+    { t:'告诉生活老师', r:'老师说不许造谣。从那天起你学乖了：有些跤要自己吞。', fx:{ trauma:2 } },
+    { t:'装作什么都没发生', r:'你把那只鞋的鞋带系了又系，系得很紧，像给自己加固。', fx:{ trauma:1 } },
+    { t:'记住那个人，以后离远点', r:'你没报复，也没原谅，你只是从此走楼梯都先看脚下。', fx:{ trauma:1, focus:{理:1} }, grayFor:['adhd'] },
+   ]},
+ { id:'lonely', title:'被孤立', text:'分组游戏没人要你，老师把你塞进小菊那组，小菊叹了口气，声音不大但足够你听见。',
+   opts:[
+    { t:'默默站在队尾', r:'你站到散场，散场时你自己跟自己玩影子，影子配合你。', fx:{ trauma:1 }, grayFor:['extrovert'] },
+    { t:'主动找小菊说话', r:'她爱答不理，但你请她看了你的弹珠，她凑过来看了一眼。', fx:{ bonds:{'小菊':1} } },
+    { t:'大声说「我才不稀罕」', r:'声音比你想的大，所有人都回头，你的耳根烧到放学。', fx:{ trauma:1 }, grayFor:['introvert'] },
+    { t:'去找阿满', r:'阿满正缺一个搭档，他拉你入伙的动作快得像怕你反悔。', fx:{ bonds:{'阿满':2} }, grayFor:['adhd'] },
+   ]},
+ { id:'praise', title:'点名表扬', text:'老师把你画的全家福贴在作品墙最高处：「大家看，这个孩子观察得最细。」全班鼓掌。',
+   opts:[
+    { t:'低头说「哪里哪里」', r:'你嘴上谦虚，晚上在被窝里把那份高兴又过了一遍。', fx:{ ren:1 } },
+    { t:'昂首挺胸接受', r:'你站到下课，让每个孩子都看清你的名字写在画的右下角。', fx:{ ren:1, spoiled:1 }, grayFor:['introvert'] },
+    { t:'偷偷去看人群里的父亲', r:'今天他不该在场，可你总觉得角落有个人影动了一下。', fx:{ know:{father:1} } },
+    { t:'把它当秘密', r:'放学你自己把画揭下来带回家，谁也没告诉。', fx:{ focus:{自己:1} }, grayFor:['extrovert','brat'] },
+   ]},
+];
+
+/* —— 性格解锁叙事 —— */
+const TRAIT_INTRO = {
+ introvert:'有一次伸出去的手没敢碰到底，缩回来塞进袖口。从那天起你话少，看东西多。——【内向】',
+ extrovert:'生面孔在你这儿撑不过三句话。你先笑，对方跟着笑，世界就开了。——【外向】',
+ adhd:'东西到手三分钟就凉。你不是没听见，是热度散得太快——新鲜劲来得猛，走得也猛，回头看一样旧东西，要隔上好几天。——【ADHD】',
+ brat:'哭有人应，摔了没人罚，家里的东西由着你拿。你不是学坏了，是压根没人教过你"不行"两个字。——【熊孩子】',
+ plain:'你没学会什么特别的本事，也没落下什么毛病。你就是慢慢长大的那种孩子。',
+};
+
+/* —— 花名册：compat 为玩家性格→相性（1合拍 0普通 -1天生不对付） —— */
+const KIDS = [
+ { id:'k_kidA', name:'阿满',  glyph:'满', compat:{ introvert:1, extrovert:1, adhd:0, brat:-1, plain:1 } },
+ { id:'k_kidB', name:'小菊',  glyph:'菊', compat:{ introvert:1, extrovert:0, adhd:-1, brat:0, plain:0 } },
+ { id:'big',    name:'大壮',  glyph:'壮', compat:{ introvert:-1, extrovert:1, adhd:0, brat:1, plain:0 } },
+ { id:'yaya',   name:'丫丫',  glyph:'丫', compat:{ introvert:0, extrovert:1, adhd:1, brat:-1, plain:0 } },
+ { id:'tiezhu', name:'铁柱',  glyph:'柱', compat:{ introvert:0, extrovert:0, adhd:-1, brat:0, plain:1 } },
+];
+
+/* —— 打招呼/复燃/淡化文案 —— */
+const GREET_TXT = {
+ ok:['「{n}！」你先喊，{n}抬起头来，笑出一个缺了牙的弧度。','你冲{n}挥手，{n}跑过来，撞了你一个趔趄。','你和{n}并肩走，把没说完的昨天补上了。'],
+ flat:['你喊了{n}，{n}“嗯”了一声，算回过了。','{n}看见你，视线滑过去了，像滑过一根柱子。','你和{n}对了个照面，谁都没先开口。'],
+ cold:['你想跟{n}打招呼，{n}把脸一扭。天生的对头，勉强不来。','{n}防着你，连排队都不肯挨你站。'],
+ relight:['隔了些日子再碰上，{n}居然还记得你，好感像旧火添了新柴。','你和{n}重新说起话来，中间那段空白没人提，也不碍事。'],
+ fade:['再想起{n}时，你连那天聊什么都拼不齐了。人就是这么淡掉的。','{n}的名字从你心里那页纸上洇开了，看不太清。'],
+};
+const CONFIDE = {
+ good:['你把那件事说给{n}听。{n}没插话，说完{n}只来了一句「那不是你的错」。创伤还在，但你第一次觉得它不用一个人扛。'],
+ ok:['{n}听完，沉默了一会儿，说：「我也挨过。」你们没有再谈这件事，但有些东西松了半扣。'],
+ bad:['你跟{n}提了那件事。{n}眨眨眼，转头跟别人说笑起来。你把后半句咽了回去，从此只在心里说。'],
+};
+
+/* ================= 第三词库 v1.1：性别 / 哭闹 / 吵闹 / 在场判定 ================= */
+/* 本文件只有数据。拼接顺序在 text2.js 之后、act2.js 之前。 */
+
+/* —— 性别：入园旁白（别人怎么看你） —— */
+const GENDER_NOTE = {
+  boy:'是个男孩。这在一个不宽裕的家庭里意味着"以后要顶门立户"，在大富之家意味着"得有点出息"。',
+  girl:'是个女孩。夸你的话总绕不开"乖"和"俊"，聪明不聪明的，好像没那么要紧。'
+};
+/* —— 性别：点名表扬事件追加句 —— */
+const GENDER_PRAISE = {
+  boy:'老师补了一句："男孩子嘛，脑子好，以后有出息。"你听不太懂，但那句"有出息"像顶帽子，压得你脖子一沉。',
+  girl:'老师补了一句："小姑娘长得俊，还这么乖巧。"没人提"聪明"两个字——好像那跟你不要紧。'
+};
+/* —— 性别：终局判词片段 —— */
+const GENDER_END = {
+  boy:' · 因为是个男孩，你从小被期待"有出息"，那句夸奖你记了一辈子，也累了一辈子',
+  girl:' · 因为是个女孩，夸奖你的词永远是"乖"和"俊"，没人当真问过你聪不聪明——你只好自己证明给自己看'
+};
+
+/* —— 婴儿期主动哭闹：想要什么/要抱 —— */
+const CRY_WANT = [
+  '你把眼睛眯成一条缝，先哼了两声试探，然后正式拉开嗓子。你要的不是别的，是"有人来"这件事本身。',
+  '够不着那个柜子的边角，你急火了，哭声直接从胸腔里顶出来。哭是你目前唯一趁手的工具。',
+  '你哭得拐弯抹角，中间还停下来听动静——脚步声一响你立刻哭得更大声。你在验证一件事。',
+  '没来由地，你就是想让人抱。你哭得很讲究：先小哭，无人应答再升级，像按合同办事。',
+  '你抱着毯子角哭，哭到一半自己愣了愣——其实毯子还在，你只是想要一只手也来按住你。',
+  '你把哭声调成了绵长的模式，不嘶哑，不费力，但足以传遍整个屋子。这是你目前最拿手的技艺。',
+];
+/* —— 第一次成功哭闹后的"道理"认知 —— */
+const CRY_LEARN = '哭过之后总有人来。你把这件事默默记进了心里的账本：会哭的孩子，确实有人理。';
+/* —— 哭得太频繁：被无视 —— */
+const CRY_IGNORED = [
+  '你又哭了。这一次，屋里的人互相看了一眼，谁都没动。哭声撞在天花板上，掉下来的只有你自己的回声。',
+  '你哭到第三遍，奶奶对着手机头也不抬："让他哭，哭累了自己就停。"你忽然明白，这招的额度用完了。',
+];
+/* —— 哭闹没用之后，解锁"自己憋着" —— */
+const CRY_HOLD = [
+  '你想要那个东西。你张了张嘴，没出声，把那股哭声连同委屈一起咽回去，攥紧拳头，自己憋住了。',
+  '你坐在原地哼了半声，停住了。你学会了一件更早熟的事：有些想要，说出口也没有。',
+  '眼泪在眼眶里打转，你仰起头把它憋了回去。屋子很静，你第一次听见自己的呼吸。',
+  '你没哭。你自己抱着膝盖晃，晃了很久，像抱着一个没人抱的你。',
+  '你把那声哭憋成了一个嗝。从这一刻起，你有了个只属于自己的秘密：你不靠哭活着。',
+  '想要，够不着，不哭。你站在原地完成了一次没人看见长大，代价是心里某个地方悄悄硬了一点。',
+];
+/* —— 饿哭（每日自动判定） —— */
+const HUNGER_CRY = [
+  '肚子先于天光醒了。它一疼，你的哭声就替它报了警。',
+  '饿不是疼，是空。空得你心慌，你用最响的声音填这个空。',
+  '你哭得有气无力，哭声一阵一阵，像退潮。是饿的。',
+  '奶嘴没有用，这次是胃在说话，你只好替它大喊。',
+];
+
+/* —— 园内吵闹（ADHD/被宠解锁）：动作文本 —— */
+const NOISY_ACT = [
+  '你把椅子蹬得震天响，还站在上面跳。全班的眼珠齐刷刷转过来，像被一根线拽着。',
+  '老师在前头讲故事，你在后排把响哨按成了机关枪。有人笑出了声，老师眉头拧起来。',
+  '你突然扯开嗓子唱起了不成调的歌，唱得最大声的那一句正好盖过老师。教室炸开一小片笑。',
+  '你把玩具筐整个掀翻，积木泼了一地，然后你踩上去走圆场。哗啦声就是你给自己配的鼓点。',
+  '午睡时间你敲着脸盆打拍子，全宿舍的孩子都翻了个身看你。你冲大家龇牙一笑。',
+  '你在队伍里扭、喊、做鬼脸，队伍笑歪了，老师喊了你的名字三遍。三遍里你一次都没停。',
+];
+/* —— 吵闹引来的同学反应（按相性分流）—— */
+const NOISY_LOVE = [
+  '{n}笑到蹲下，冲你竖了个大拇指——那意思是「再来一段」。',
+  '下课有两个人来找你「学那段」，你成了孩子王，只当了十分钟。',
+  '{n}把这事记住了，逢人就学你踩积木走圆场的样子，说得眉飞色舞。',
+];
+const NOISY_DISLIKE = [
+  '{n}皱着眉往远处挪了挪，离你的噪音源越远越好。',
+  '散场后{ n }跟别人嘀咕：「就他最闹腾。」话没压低，你听见了。'.replace('{ n }', '{n}'),
+  '{n}去告诉了老师。老师没罚你，只是看你的眼神多了一层「又是你」。',
+];
+const NOISY_NEUTRAL = [
+  '有人笑，有人捂耳朵，有人什么表情都没有——热闹是单向的，散得也快。',
+  '闹完一阵，教室恢复原样，只有你自己心跳还没平。',
+];
+
+/* —— 在场对象判定 v1.1：不在场对象的第二幕"痕迹"文本（按场景）—— */
+/* 你在家里，园里的同伴够不着（位置判定） */
+const GONE_AWAY = [
+  '你想去找{n}，可你人在家里，{n}在园里。这一段路，今天走不过去。',
+  '你在院子里喊了一嗓子{n}，巷子里没有人应。',
+  '你想起一件事想给{n}看，手里的东西攥到了门口才想起来——{n}不在这儿。',
+  '你在家望着园子的方向发呆：{n}这会儿大概正在搭积木。你只能想想。',
+  '你把{n}的外号在嘴里练了一遍，今天没处用。',
+  '你在家门口坐了一会儿，想找{n}，没有那个地方；你只好盯着门缝里的蚂蚁看。',
+];
+const ABSENT2 = {
+  father_home: [
+    '父亲的椅子空着，椅背上搭着他的外套。你走过去摸了摸，袖口是凉的。',
+    '门口少了一双鞋，你盯着那块空出来的地砖看了一会儿。',
+    '桌上三只碗，你数了两遍。少的那只不归你管，但你记住了少的那一份。',
+  ],
+  mother_home: [
+    '母亲的床铺叠得整整齐齐，枕头上还有一个浅浅的凹痕。你把手按上去，是凉的。',
+    '晾衣绳上她的衣服在风里鼓起来又瘪下去。你看了很久，看不出那是谁。',
+    '灶台上温着一锅饭，盖着罩子。饭是给你留的，炒菜的手却不在。',
+  ],
+  teacher_school: [
+    '带班老师的凳子空着，桌上摊着一本没合上的点名册。你够不着看名字。',
+    '黑板角落画着半朵没画完的小红花，粉笔头滚在槽里，捏笔的人不知去了哪。',
+  ],
+  kidA_school: [
+    '阿满的位置空着，小板凳歪在一边。你绕着那张空凳子走了一圈，说不上为什么。',
+    '玩具筐里有阿满落下的半块橡皮。你捡起来又放回去，手心记了一下它的形状。',
+  ],
+  kidB_school: [
+    '小菊没来，她常站的那堵墙空着，墙上的手印倒还清楚。',
+    '盥洗台前少了一条毛巾，挂钩空着转了半圈。你盯着那个空钩看了几秒。',
+  ],
+};
+
+/* —— 终局判词：哭闹线 —— */
+const CRY_END = {
+  learned: ' · 你很早就发现哭声可以指挥大人的腿——这条路你走得比谁都熟',
+  silenced: ' · 哭过很多回都没人来，你把哭声改成了静音，从此想要什么都是自己憋着',
+};
+
+/* —— ADHD 拒看腻味格（v1.1f） —— */
+const ADHD_REFUSE = [
+  '你又想到了它。可那股劲儿早过了，你的眼睛已经往别处去——看过的东西排不进今天的队。',
+  '"再看一眼？"这个念头冒出来不到一秒就被你自己掐了。没意思的东西不配占用此刻。',
+  '手指在「…」里停了停，绕开了它。你不是记仇，是热度真的没了。',
+  '你瞥见那个熟悉的影子，注意力立刻像被别的什么拽走——由不得你。',
+];
+
+/* ================= 第三幕机制 v1.1：出勤在场判定 / 哭闹线 / 园内吵闹 ================= */
+/* 文本全部在 src/text3.js；本文件只管机制与判定 */
+
+function isPresent2(gk){
+  if(gk === 'father_home')   return G.present.father;
+  if(gk === 'mother_home')   return G.present.mother;
+  return true;   /* v1.1d：班级成员在园即在场，不再掷出勤 */
+}
+
+/* —— 婴儿期主动哭闹：哭必有回响，哭多了就没人来了 —— */
+function cryAct(o, el){
+  if(G.cryMuted) return;
+  G.cries += 1;
+  const ignoreP = G.cries <= 3 ? 0 : (G.cries <= 5 ? 0.5 : 0.85);
+  if(Math.random() < ignoreP){
+    G.cryFails += 1;
+    addMem({ day:G.day, src:'哭了没人来', text: pickUnused('cry_ign', CRY_IGNORED), kind:'hijack', irrelevant:true });
+    if(G.cryFails >= 2 && !G.cryMuted){
+      G.cryMuted = true;
+      addMem({ day:G.day, src:'懂事', text:'哭喊不来人了。你把这招默默收了，换上一样本事——憋着。', kind:'grow' });
+    }
+    G.observeCount += 1;
+    if(el) flash(el);
+    maybeEvent();
+    consumeAction();
+    return;
+  }
+  addMem({ day:G.day, src:'主动哭闹', text: pickUnused('cry_want', CRY_WANT), kind:'obs' });
+  doHijack(el, true);                    /* 主动哭：必然被抱，抱你的人印象加倍 */
+  if(!G.cryLearnedShown){
+    G.cryLearnedShown = true; G.cryLearned = true;
+    addMem({ day:G.day, src:'道理', text: CRY_LEARN, kind:'grow' });
+  }
+  maybeEvent();
+  consumeAction();}
+
+/* —— 哭闹被禁后解锁：自己憋着 —— */
+function holdAct(o, el){
+  addMem({ day:G.day, src:'自己憋着', text: pickUnused('hold_pool', CRY_HOLD), kind:'obs' });
+  G.focus['自己'] += 1;
+  G.observeCount += 1;
+  maybeEvent();
+  if(el) flash(el);
+  consumeAction();
+}
+
+/* —— 真的哭（饿了）：每天开场自动判定，必然被抱，但不消耗行动步 —— */
+function hungerCry(){
+  addMem({ day:G.day, src:'饿哭', text: pickUnused('hunger', HUNGER_CRY), kind:'hijack' });
+  G.cries += 1;
+  doHijack(null, false);
+  if(!G.cryLearnedShown){
+    G.cryLearnedShown = true; G.cryLearned = true;
+    addMem({ day:G.day, src:'道理', text: CRY_LEARN, kind:'grow' });
+  }
+}
+
+/* —— 园内吵闹：ADHD/被宠解锁，全班注意迅速聚拢，有人捧场有人记恨 —— */
+function noisyAct(o, el){
+  if(slotOfDay() === 'home'){ addMem({ day:G.day, src:'吵闹', text:'你在家里扯着嗓子闹了一场，只有屋顶的灰落下来应和你。', kind:'force' }); consumeAction(); return; }
+  addMem({ day:G.day, src:'吵闹', text: pull('noisy_act', NOISY_ACT), kind:'force' });
+  G.focus['人'] += 1;
+  const on = KIDS;                              /* v1.1d：班里的孩子都在 */
+  for(const k of on) bumpMet(k.id);      /* 动静把人聚过来，也算接触一次 */
+  for(const k of on){
+    const b = G.bonds.find(x => x.id === k.id);
+    if(!b) continue;
+    const comp = k.compat[mainTrait()] ?? 0;
+    if(comp > 0){ addMem({ day:G.day, src:'同学·'+k.name, text: fill(pick(NOISY_LOVE), k.name), kind:'bond' }); addAff(k.id, 1); }
+    else if(comp < 0){ addMem({ day:G.day, src:'同学·'+k.name, text: fill(pick(NOISY_DISLIKE), k.name), kind:'bond' }); addAff(k.id, -1); }
+    else if(Math.random() < 0.5){ addMem({ day:G.day, src:'同学·'+k.name, text: pick(NOISY_NEUTRAL), kind:'bond' }); }
+  }
+  G.observeCount += 1;
+  rollPassive();
+  if(el) flash(el);
+  consumeAction();
+}
+
+/* ================= 第二幕 · 童年期（机制 v1.0：动作模式/性格/社交/强选事件/淡化复燃） ================= */
+/* 文本全部在 src/text2.js；本文件只管机制与判定 */
+
+const ACT2_START_DAY = 4;   /* 第 4 天进入第二幕（共 7 天） */
+
+/* 收入 → 幼儿园档次 */
+const SCHOOL_RANKS = {
+  '拮据': { name:'乡镇幼儿园',    fee:'每月 300 元' },
+  '普通': { name:'市第三幼儿园',  fee:'每月 650 元' },
+  '宽裕': { name:'私立双语幼儿园', fee:'每月 2000 元' }
+};
+const ACT2_SLOTS = { home:'家里', school:'幼儿园', wake:'宿舍 · 起床', sleep:'宿舍 · 睡觉' };
+
+/* 童年状态（替代婴儿状态） */
+const KID_MOODS = [
+  { text:'兴奋，话多' },
+  { text:'蔫蔫的，不想说话' },
+  { text:'闹着不去园里', fussy:true },
+  { text:'惦记着园里的伙伴' },
+  { text:'乖巧，等夸奖' }
+];
+
+/* —— 分流判定：在场率定园制，收入定档次 —— */
+function rollSchool(){
+  const avgP = (G.tpl.father.presence + G.tpl.mother.presence) / 2;
+  G.kindergarten = avgP < 0.5 ? 'boarder' : 'commute';
+  G.school = SCHOOL_RANKS[G.family.level] || SCHOOL_RANKS['普通'];
+}
+
+/* —— 性格推导：入园日由第一幕数据掷定，可多标签 —— */
+function rollTraits(){
+  const t = [];
+  if(G.trauma >= 1) t.push('introvert');
+  /* v1.1e ADHD：出生即定，不是"主动点腻味格"解锁的后天标签 */
+  if(G.adhdBorn) t.push('adhd');
+  /* v1.1e 熊孩子＝宽裕家底 + 哭闹有人理 + 弄坏东西没人罚，三者缺一不长 */
+  const cryHeard = G.cryLearned && !G.cryMuted;
+  const noPunish = (G.toyBreaks >= 1 && !G.scolded) || G.spoiled >= 2;
+  if(G.family.level === '宽裕' && cryHeard && noPunish) t.push('brat');
+  const socialSeen = (G.focus['人']||0);
+  if(G.trauma === 0 && socialSeen >= 6) t.push('extrovert');
+  if(!t.length) t.push('plain');
+  G.traits = t;
+}
+function hasTrait(x){ return G.traits && G.traits.includes(x); }
+function mainTrait(){
+  if(!G.traits || !G.traits.length) return 'plain';
+  return G.traits[0];
+}
+
+/* —— 日程时刻表 —— */
+function slotOfDay(){
+  if(G.day < ACT2_START_DAY) return 'home';
+  if(G.day >= ACT2_START_DAY + 3) return 'home';          /* 第 7 天：收束日全天在家 */
+  const a = G.action;
+  if(a >= 1 && a <= 4) return 'school';                    /* 步 2-5 在园 */
+  return G.kindergarten === 'boarder' ? (a === 0 ? 'wake' : 'sleep') : 'home';
+}
+function slotLabel(){ return ACT2_SLOTS[slotOfDay()]; }
+
+let _lastSlot = null;
+function onSlotStep(){
+  const s = slotOfDay();
+  if(_lastSlot && s !== _lastSlot){
+    addMem({ day:G.day, src:'场景', text:'你来到了「'+ACT2_SLOTS[s]+'」。', kind:'scene' });
+    maybeClassEvent();          /* 场景切换时掷班级事件 */
+  }
+  _lastSlot = s;
+}
+function resetSlotTracker(){ _lastSlot = slotOfDay(); }
+
+/* —— 动作模式：注视/触碰/专注/交往/随心 —— */
+const MODES = [
+  { id:'look',  name:'注视', tip:'远远地看，不碰' },
+  { id:'touch', name:'触碰', tip:'伸手去够、去拿、去摸' },
+  { id:'focus', name:'专注', tip:'盯住一个东西看透它' },
+  { id:'social',name:'交往', tip:'找人说话，维持关系' },
+  { id:'free',  name:'随心', tip:'不为什么，想动就动' },
+  { id:'noisy', name:'吵闹', tip:'弄出大动静，让全班看你' },
+];
+function modeGray(id){
+  if(id === 'look') return false;                              /* 注视人人可用 */
+  if(id === 'touch') return hasTrait('introvert') && (G.touchGrayDay === G.day);
+  if(id === 'focus') return hasTrait('extrovert') || hasTrait('adhd') || hasTrait('brat');
+  if(id === 'social') return hasTrait('introvert') && !(G.bonds && G.bonds.length);
+  if(id === 'free') return !(hasTrait('adhd') || hasTrait('brat'));
+  if(id === 'noisy') return slotOfDay() === 'home' || !(hasTrait('adhd') || hasTrait('brat'));   /* 家里没有全班可闹 */
+  return true;
+}
+function unlockedModes(){
+  const list = ['look','touch','focus','social'];
+  if(hasTrait('adhd') || hasTrait('brat')) list.push('free', 'noisy');
+  return list;
+}
+function rollTouchGray(){ if(hasTrait('introvert')) G.touchGrayDay = (Math.random()<0.5 ? G.day : -1); else G.touchGrayDay = -1; }
+
+function setMode(id){
+  if(modeGray(id)) return;
+  G.mode = id;
+  renderRoom();
+}
+
+/* —— 场景候选格（look/touch/focus/free 共用） —— */
+function sceneGrid(){
+  const slot = slotOfDay();
+  const mk = (id,name,glyph,cat,gk) => ({ id, name, glyph, cat, gk });
+  let list;
+  if(slot === 'school'){
+    list = [ mk('k_teacher','带班老师','师','人','teacher_school'), mk('k_kidA','阿满','满','人','kidA_school'), mk('k_kidB','小菊','菊','人','kidB_school'),
+             mk('k_box','玩具筐','玩','自己'), mk('k_bed','自己的小床','床','自己'), mk('k_yard2','操场','场','自然'),
+             mk('k_sink','洗手池','水','理'), mk('k_wall','作品墙','画','世界') ];
+  } else if(slot === 'wake'){
+    list = [ mk('w_curtin','窗帘缝里的光','光','自然'), mk('w_pillow','枕边','枕','自己'), mk('w_aunt','生活老师','师','人','teacher_school'),
+             mk('w_bucket','自己的脸盆','盆','理'), mk('w_line','起床队伍','队','人'), mk('w_stair','早上的楼梯','梯','理') ];
+  } else if(slot === 'sleep'){
+    list = [ mk('n_light','熄灯之后','夜','自然'), mk('n_sound','床铺的响动','响','理'), mk('n_dream','半梦半醒','梦','自己'),
+             mk('n_guard','查夜的手电','光','人'), mk('n_pillow2','枕头底下','藏','自己'), mk('n_lamp','窗外路灯','灯','世界') ];
+  } else {
+    list = [ mk('h_father','父亲','父','人','father_home'), mk('h_mother','母亲','母','人','mother_home'), mk('h_yard','院子/楼道','院','自然'),
+             mk('h_kid','邻家孩子','伴','自己'), mk('h_cabinet','家里的柜子','柜','理') ];
+    if(G.toy) list.splice(2, 0, mk('h_toy','玩具','玩','自己'));
+    for(const c of G.todayCarers){
+      list.push({ id:'care_'+c.type, carer:c, name:c.name, glyph:c.glyph, cat:c.cat });
+    }
+  }
+  return list;
+}
+
+/* —— 交往面板格 —— */
+function socialGrid(){
+  const g = [];
+  const atHome = slotOfDay() === 'home';   /* 位置判定：人不在园里，园里的同伴一律够不着 */
+  for(const b of G.bonds){
+    const gone = atHome;   /* v1.1d：出勤判定已去掉，班里的伙伴在园即在场 */
+    g.push({ id:'bond_'+b.id, bond:b, name:b.name, glyph:b.glyph, cat:'人', gone, away:atHome });
+    if(G.trauma > 0 && b.affinity >= 4 && !b.confided)
+      g.push({ id:'confide_'+b.id, confide:b, name:'向'+b.name+'倾诉', glyph:'诉', cat:'人', gone, away:atHome });
+  }
+  g.push({ id:'classmate', classmate:true, name:'班里张望', glyph:'班', cat:'人', gone:atHome, away:atHome });
+  return g;
+}
+
+/* —— 当前模式的选项列表（core.optionList 调用） —— */
+function act2Options(){
+  const mode = G.mode || 'look';
+  const cells = mode === 'noisy' ? [ { id:'noisy_go', noisy:true, name:'起哄大闹', glyph:'闹', cat:'自己' } ] : (mode === 'social') ? socialGrid() : sceneGrid();
+  const opts = cells.map(c => ({
+    kind: mode, ref:c, name:c.name, glyph:c.glyph, cat:c.cat, locked:false, gone: !!(c.gone || absentKey(c)),
+  }));
+  for(const o of opts){
+    const k = actKey(o);
+    o.bored = isBored(k);
+  }
+  return opts;
+}
+function absentKey(c){
+  if(!c || !c.gk) return null;
+  if(!isPresent2(c.gk)) return c.gk;
+  return null;
+}
+function actKey(o){
+  const c = o.ref;
+  if(c.carer) return 'care_'+c.carer.type;
+  return c.id;
+}
+
+/* —— 池子取词（不放回） —— */
+function pull(key, pool){
+  const idx = pool.map((_,i)=>i);
+  const e = drawLine(key, pool.map(text=>({ text })), idx);
+  return (e && e.text) || pool[0];
+}
+function textFor(poolMap, id, cat){
+  if(Array.isArray(poolMap)) return pull('t_'+id, poolMap);
+  return pull('t_'+id, (poolMap && poolMap[id]) || TOUCH_CAT[cat] || TOUCH_CAT['自己']);
+}
+
+/* —— 同学 met 累计 → 羁绊建立 —— */
+function bumpMet(kidId){
+  const kid = KIDS.find(k=>k.id===kidId);
+  if(!kid) return;
+  G.met = G.met || {};
+  G.met[kid.id] = (G.met[kid.id]||0) + 1;
+  if(G.met[kid.id] === 2 && !G.bonds.some(b=>b.id===kid.id)){
+    const comp = kid.compat[mainTrait()] ?? 0;
+    G.bonds.push({ id:kid.id, name:kid.name, glyph:kid.glyph, affinity: 1 + Math.max(0, comp),
+                   lastDay: G.day, confided:false });
+    addMem({ day:G.day, src:'社交', text:'你和'+kid.name+'算认识了——来往过两次，这就算朋友。', kind:'bond' });
+  }
+}
+function addAff(kidId, n){
+  const b = G.bonds.find(x=>x.id===kidId);
+  if(!b) return;
+  b.affinity = Math.max(0, b.affinity + n);
+  b.lastDay = G.day;
+  if(b.affinity >= 6 && !b.deep){ b.deep = true; addMem({ day:G.day, src:'社交', text:'和'+b.name+'的关系扎下了根，不会轻易淡了。', kind:'bond' }); }
+}
+function fill(t, name){ return t.replace(/\{n\}/g, name); }
+
+/* —— 主动动作结算（四模式共用入口） —— */
+function act2Observe(o, el){
+  const c = o.ref;
+  const mode = o.kind;
+  if(mode === 'social') return socialAct(o, el);
+  if(c.noisy) return noisyAct(o, el);
+  const gk = absentKey(c);
+  if(gk){ addMem({ day:G.day, src:'痕迹', text: pickUnused('abs2_'+gk, ABSENT2[gk]), kind:'absent' }); G.observeCount += 1; if(el) flash(el); consumeAction(); return; }
+  if(c.carer){ observeCarer(c.carer, el); return; }
+  if(c.id === 'k_kidA') bumpMet('k_kidA');
+  if(c.id === 'k_kidB') bumpMet('k_kidB');
+  let txt;
+  if(mode === 'look')      txt = (LOOK_POOL[c.id] ? pull('t_'+c.id, LOOK_POOL[c.id]) : (FOCUS_POOL[c.cat] ? pull('t_'+c.id, TOUCH_CAT[c.cat]) : pull('t_other', LOOK_POOL.other)));
+  else if(mode === 'touch')txt = textFor(TOUCH_POOL, c.id, c.cat);
+  else if(mode === 'focus')txt = (FOCUS_POOL[c.id] ? pull('f_'+c.id, FOCUS_POOL[c.id]) : pull('f_'+c.cat, FOCUS_POOL[c.cat]));
+  else                     txt = pull('free', FREE_POOL);
+
+  const k = actKey(o);
+  G.interest = G.interest || {};
+  const dec = (mode==='look'||mode==='free') ? -1 : -2;
+  G.interest[k] = Math.max(-8, (G.interest[k]||0) + dec);
+  for(const kk of Object.keys(G.interest)){ if(kk!==k) G.interest[kk] = Math.min(BORED_CAP, G.interest[kk]+1); }
+  G.seenCats[c.cat] = (G.seenCats[c.cat]||0) + 1;
+  G.focus[c.cat] += 1;
+  if(mode === 'touch'){
+    if(c.id === 'h_father' && G.present.father) G.know.father += 1;
+    if(c.id === 'h_mother' && G.present.mother) G.know.mother += 1;
+    if(c.id === 'k_kidA') bumpMet('k_kidA');
+    if(c.id === 'k_kidB') bumpMet('k_kidB');
+  }
+  if(mode === 'focus') G.focusCount = (G.focusCount||0) + 1;
+  const srcName = mode==='free' ? '随心' : (mode==='focus' ? '专注·'+c.name : c.name);
+  addMem({ day:G.day, src:srcName, text:txt, kind:'obs' });
+  G.observeCount += 1;
+  rollPassive();
+  if(el) flash(el);
+  consumeAction();
+}
+
+/* —— 交往结算：打招呼/复燃/结识 —— */
+function socialAct(o, el){
+  const c = o.ref;
+  if(c.classmate){
+    if(slotOfDay() === 'home'){ addMem({ day:G.day, src:'社交', text:'你坐在家里，班里的人你一个也够不着。', kind:'bond' }); consumeAction(); return; }
+    const fresh = KIDS.filter(k=>!G.met[k.id]);   /* v1.1d */
+    if(!fresh.length){ addMem({ day:G.day, src:'社交', text:'班里扫一圈，该认识的都认识了。', kind:'bond' }); }
+    else { const kid = pick(fresh); bumpMet(kid.id);
+      addMem({ day:G.day, src:'社交', text:'你凑过去看'+kid.name+'玩，他朝你挤了个位置。', kind:'bond' }); }
+    consumeAction(); return;
+  }
+  const b = c.bond || c.confide;
+  if(c.gone){
+    addMem({ day:G.day, src:(c.confide?'倾诉·':'交往·') + b.name, text: fill(pickUnused('gone_away', GONE_AWAY), b.name), kind:'bond' });
+    consumeAction(); return;
+  }
+  if(c.confide){ return confideAct(c.confide, el); }
+  const comp = (KIDS.find(k=>k.id===b.id)||{}).compat?.[mainTrait()] ?? 0;
+  const greetP = hasTrait('extrovert') ? 0.8 : hasTrait('brat') ? 0.6 : hasTrait('introvert') ? 0.15 : 0.45;
+  bumpMet(b.id);
+  let txt, aff = 0;
+  if(Math.random() >= greetP){
+    txt = '你想招呼'+b.name+'，话到嘴边又咽了回去。下次吧。'; aff = 0;
+  } else if(comp > 0){ txt = fill(pick(GREET_TXT.ok), b.name); aff = 2; }
+  else if(comp < 0){ txt = fill(pick(GREET_TXT.cold), b.name); aff = -1; }
+  else { txt = fill(pick(GREET_TXT.flat), b.name); aff = 1; }
+  if(b.deep && G.day - b.lastDay >= 3 && aff >= 0){
+    txt += fill(pick(GREET_TXT.relight), b.name); aff += 2;
+  }
+  addAff(b.id, aff);
+  addMem({ day:G.day, src:'交往·'+b.name, text:txt, kind:'bond' });
+  G.observeCount += 1;
+  rollPassive();
+  if(el) flash(el);
+  consumeAction();
+}
+
+/* —— 倾诉：创伤不消除，回应看亲疏 —— */
+function confideAct(b, el){
+  const comp = (KIDS.find(k=>k.id===b.id)||{}).compat?.[mainTrait()] ?? 0;
+  let txt, aff;
+  if(b.affinity >= 6 && comp >= 0){ txt = pick(CONFIDE.good); aff = 2; }
+  else if(b.affinity >= 4 && Math.random() < 0.6 + comp*0.2){ txt = pick(CONFIDE.ok); aff = 1; }
+  else { txt = pick(CONFIDE.bad); aff = -1; }
+  b.confided = true;
+  txt = fill(txt, b.name);
+  addAff(b.id, aff);
+  addMem({ day:G.day, src:'倾诉·'+b.name, text:txt, kind:'bond' });
+  if(el) flash(el);
+  consumeAction();
+}
+
+/* —— 班级强制选择事件 —— */
+function maybeClassEvent(){
+  if(G.day < ACT2_START_DAY || G.day >= ACT2_START_DAY + 3) return;
+  if(slotOfDay() === 'home') return;              /* 你在家，班里的戏轮不到你 */
+  if(G.classEventDay === G.day) return;
+  if(Math.random() > 0.3) return;
+  const unused = CLASS_EVENTS.filter(ev => !(G.classSeen||[]).includes(ev.id));
+  if(!unused.length) return;
+  const ev = pick(unused);
+  G.classSeen = G.classSeen || []; G.classSeen.push(ev.id);
+  G.classEventDay = G.day;
+  showClassOverlay(ev);
+}
+function showClassOverlay(ev){
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  let btns = '';
+  ev.opts.forEach((op,i)=>{
+    const gray = (op.grayFor||[]).some(t=>hasTrait(t));
+    btns += '<button class="btn '+(gray?'grayopt':'')+'" data-ci="'+i+'" '+(gray?'disabled':'')+'>'+op.t+'</button>';
+  });
+  ov.innerHTML = '<div class="box"><h2>'+ev.title+'</h2><p class="center">'+ev.text+'</p><p class="center" style="opacity:.6;font-size:12px;">（必须做出选择——性格使然，有些选项你做不出）</p><br>'+btns+'</div>';
+  document.body.appendChild(ov);
+  const bind = () => ov.querySelectorAll('button[data-ci]').forEach(btn=>{
+    if(btn._bd) return; btn._bd = 1;
+    btn.addEventListener('click', ()=>{
+      const op = ev.opts[+btn.getAttribute('data-ci')];
+      applyClassFx(ev, op);
+      ov.remove();
+      renderAll(); renderRoom();
+    });
+  });
+  bind();
+}
+function applyClassFx(ev, op){
+  if(ev.id === 'praise' && GENDER_PRAISE[G.gender]) addMem({ day:G.day, src:'班级', text: GENDER_PRAISE[G.gender], kind:'force' });
+  addMem({ day:G.day, src:'班级·'+ev.title, text:op.r, kind:'force' });
+  const fx = op.fx || {};
+  if(fx.trauma) G.trauma += fx.trauma;
+  if(fx.spoiled) G.spoiled += 1;
+  if(fx.ren) G.focus['人'] += fx.ren;
+  if(fx.know) for(const k in fx.know) G.know[k] += fx.know[k];
+  if(fx.focus) for(const k in fx.focus) G.focus[k] += fx.focus[k];
+  if(fx.bonds) for(const nm in fx.bonds){
+    const kid = KIDS.find(k=>k.name===nm); if(!kid) continue;
+    G.met = G.met || {};
+    G.met[kid.id] = Math.max(G.met[kid.id]||0, 1);
+    let b = G.bonds.find(x=>x.id===kid.id);
+    if(!b){
+      const comp = kid.compat[mainTrait()] ?? 0;
+      b = { id:kid.id, name:kid.name, glyph:kid.glyph, affinity: Math.max(1, 1 + Math.max(0,comp) + fx.bonds[nm]), lastDay:G.day, confided:false };
+      G.bonds.push(b);
+      addMem({ day:G.day, src:'社交', text:'经此一事，你和'+kid.name+'算是认识了。', kind:'bond' });
+    } else {
+      b.affinity = Math.max(0, b.affinity + fx.bonds[nm]);
+      b.lastDay = G.day;
+    }
+    if(b.affinity>=6) b.deep = true;
+  }
+}
+
+/* —— 被动接触：PASSIVE2 正式池 —— */
+function rollPassive(){
+  if(G.day < ACT2_START_DAY) return;
+  if(Math.random() > 0.4) return;
+  const inc = G.family.incF + G.family.incM;
+  const avgP = (G.tpl.father.presence + G.tpl.mother.presence) / 2;
+  const atHome = slotOfDay() === 'home';
+  const cand = PASSIVE2
+    .map((ev,i)=>({ ev,i }))
+    .filter(x => (!x.ev.mode || x.ev.mode === G.kindergarten) &&
+                 (!x.ev.loc || (x.ev.loc === 'home') === atHome));   /* 位置判定：园里的事不发生在家 */
+  if(!cand.length) return;
+  const scored = cand.map(x => {
+    let w = 1 + Math.random()*2;
+    if(x.ev.know)    w += Math.min(5, G.know[x.ev.know]) * 0.35;
+    if(x.ev.incLow  && inc < 5000)  w += 2;
+    if(x.ev.incHigh && inc >= 10000) w += 2;
+    if(x.ev.presLow && avgP < 0.5)  w += 2;
+    return { i:x.i, w };
+  });
+  let total = scored.reduce((s,x)=>s+x.w,0), r = Math.random()*total, hit = scored[0].i;
+  for(const s of scored){ r -= s.w; if(r <= 0){ hit = s.i; break; } }
+  const ev = PASSIVE2[hit];
+  addMem({ day:G.day, src:'被动接触', text:ev.text, kind:'passive' });
+  if(ev.know) G.know[ev.know] += 1;
+  if(ev.fx){
+    if(ev.fx.trauma) G.trauma += ev.fx.trauma;
+    if(ev.fx.ren) G.focus['人'] += ev.fx.ren;
+  }
+  G.passiveCount += 1;
+}
+
+/* —— 淡化与复燃：切天时结算 —— */
+function fadeBonds(){
+  if(G.day < ACT2_START_DAY || !G.bonds) return;
+  const kept = [];
+  for(const b of G.bonds){
+    if(b.deep) { kept.push(b); continue; }
+    const gap = G.day - b.lastDay;
+    if(gap >= 2){
+      b.affinity -= 1;
+      if(b.affinity <= 0){
+        addMem({ day:G.day, src:'淡了', text:fill(pick(GREET_TXT.fade), b.name), kind:'bond' });
+        continue;
+      }
+    }
+    kept.push(b);
+  }
+  G.bonds = kept;
+}
+
+/* —— 日过渡 overlay 文案 —— */
+function day2Transition(){
+  if(G.day === ACT2_START_DAY){
+    return '你走得稳了，话也成句了。' + (GENDER_NOTE[G.gender] || '') + '家里把你送进了' + G.school.name +
+           '——' + (G.kindergarten === 'boarder' ? '寄养制，吃睡都在园里' : '接送制，每天有人接你回来') +
+           '。陌生的屋子，一排小椅子。';
+  }
+  if(G.day >= ACT2_START_DAY + 3){
+    return '今天不用去园里，整天在家里。规则与伙伴的故事，在今天收束。';
+  }
+  return '童年日常继续推进：你在' + G.school.name + '的一天。';
+}
+function traitIntroText(){
+  const lines = G.traits.map(t => TRAIT_INTRO[t]).filter(Boolean);
+  return lines.length ? lines.join('<br>') : '';
+}
+
 /* ================= 状态 ================= */
 
 let G = null;
@@ -792,10 +1821,12 @@ function intKey(o){ return o.kind==='carer' ? ('care_'+o.ref.type) : o.ref.id; }
 function interestOf(k){ if(G.interest[k]==null) G.interest[k]=0; return G.interest[k]; }
 function isBored(k){ return interestOf(k) <= BORED_AT; }
 function touchInterest(k){
+  const hot = !!(G && G.adhdBorn);                    /* v1.1e ADHD：凉得快、回暖慢 */
+  const heal = !hot || (G.observeCount % 3 === 1);    /* 注意力在别处时，老物件每满 3 步才回一次温 */
   for(const id of Object.keys(G.interest)){
-    if(id !== k) G.interest[id] = Math.min(BORED_CAP, G.interest[id] + 1);
+    if(id !== k && heal) G.interest[id] = Math.min(BORED_CAP, G.interest[id] + 1);
   }
-  G.interest[k] = Math.max(-8, interestOf(k) - 2);
+  G.interest[k] = Math.max(-8, interestOf(k) - (hot ? 3 : 2));
 }
 
 function newGame(mode){
@@ -817,6 +1848,12 @@ function newGame(mode){
     interest:{}, seenCats:{}, judge:{},
     toy:null, toyBroken:false, toyBreakP:0.12, toyBreaks:0,
     zhuazhou:null, scolded:false, trauma:0, spoiled:0, boredHits:0,
+    adhdBorn: Math.random() < 0.12,   /* v1.1e：ADHD 天生随机，与后天行为无关 */
+    kindergarten:null, school:null, passiveCount:0, kidMood:null,
+    traits:[], mode:'look', bonds:[], met:{}, touchGrayDay:-1,
+    classSeen:[], classEventDay:0, focusCount:0,
+    gender: (typeof START_GENDER !== 'undefined' && START_GENDER) ? (START_GENDER === 'random' ? (Math.random() < 0.5 ? 'boy' : 'girl') : START_GENDER) : (Math.random() < 0.5 ? 'boy' : 'girl'),
+    cries:0, cryFails:0, cryMuted:false, cryLearned:false, cryLearnedShown:false,
     tpl,
     family:{ level, father:fJob, mother:mJob, incF, incM,
              raising: tpl.special==='orphan' ? 0 : round100(sum * 0.12),
@@ -826,6 +1863,7 @@ function newGame(mode){
   };
   rollCaregivers();
   rollPresence();
+  rollSchool();
   if(TOAST_TIMER){ clearInterval(TOAST_TIMER); TOAST_TIMER = null; }
   document.querySelectorAll('#toasts .toast').forEach(t => t.remove());
 }
@@ -869,10 +1907,14 @@ function rollPresence(){
 
 const $ = s => document.querySelector(s);
 
-function stageName(){ return G.growth>=2 ? '有意识之后' : (G.growth===1 ? '呀呀学语' : '婴儿时期'); }
+function stageName(){ return G.day >= ACT2_START_DAY ? '童年期' : (G.growth>=2 ? '有意识之后' : (G.growth===1 ? '呀呀学语' : '婴儿时期')); }
 
 function renderHud(){
   $('#hudDay').textContent = '第 ' + G.day + ' 天 · ' + stageName();
+  const hint = document.querySelector('.hud .hint');
+  if(hint) hint.textContent = (G.day >= ACT2_START_DAY)
+    ? '当前场景：' + slotLabel() + ' · ' + G.school.name + '（' + (G.kindergarten==='boarder'?'寄养制':'接送制') + '）'
+    : '点击下方九宫格注视，你看到什么是随机的';
   const acts = $('#hudActs');
   acts.innerHTML = '';
   for(let i=0;i<PER_DAY;i++){
@@ -901,7 +1943,22 @@ function renderFamily(){
   $('#famPet').textContent = f.pet;
   $('#famPlant').textContent = f.plant;
   $('#famToy').textContent = G.toyBroken ? (G.toy + '（坏了）') : (G.toy || '还没有');
-  $('#famBaby').textContent = f.mood.text;
+  const isKid = G.day >= ACT2_START_DAY;
+  $('#famBaby').textContent = isKid
+    ? (G.kidMood ? G.kidMood.text : '精神不错')
+    : f.mood.text;
+  const babyK = $('#famBabyK');
+  if(babyK) babyK.textContent = isKid ? '童年状态' : '婴儿状态';
+  const kgRow = $('#famKGRow');
+  if(kgRow){
+    if(G.day >= ACT2_START_DAY){
+      kgRow.classList.remove('hidden');
+      $('#famKGk').textContent = '幼儿园';
+      $('#famKG').textContent = G.school.name + '（' + (G.kindergarten==='boarder' ? '寄养制 · 吃睡在园' : '接送制 · 每天有人接') + ' · ' + G.school.fee + '）';
+    } else {
+      kgRow.classList.add('hidden');
+    }
+  }
   $('#knowFNum').textContent = G.know.father;
   $('#knowMNum').textContent = G.know.mother;
   $('#knowFBar').style.width = Math.min(100, G.know.father/5*100) + '%';
@@ -911,6 +1968,17 @@ function renderFamily(){
 function renderCareList(){
   const box = $('#careList');
   box.innerHTML = '';
+  /* 第二幕：面板语义随园制改变——寄养制看"家里谁会来园探望"，接送制看"今天谁来接" */
+  if(G.day >= ACT2_START_DAY){
+    const t = document.createElement('div');
+    t.className = 'care-none';
+    const who = G.todayCarers.length ? G.todayCarers.map(c=>c.name).join('、') : (G.present.mother||G.present.father ? '父母之一' : '没有人');
+    t.textContent = G.kindergarten==='boarder'
+      ? '吃住都在园里。这周可能来探望：' + who + '（占位：探望判定）'
+      : '今天接你回家的人：' + who;
+    box.appendChild(t);
+    return;
+  }
   if(!G.caregivers.length){
     const d = document.createElement('div');
     d.className = 'care-none';
@@ -943,7 +2011,26 @@ function renderFocusDock(){
   }
 }
 
+function renderModeBar(){
+  const bar = $('#modeBar');
+  if(!bar) return;
+  if(G.day < ACT2_START_DAY){ bar.classList.add('hidden'); return; }
+  bar.classList.remove('hidden');
+  bar.innerHTML = '';
+  for(const m of MODES){
+    if(!unlockedModes().includes(m.id)) continue;
+    const b = document.createElement('button');
+    const gray = modeGray(m.id);
+    b.className = 'mode-btn' + (G.mode===m.id ? ' on':'') + (gray ? ' g':'');
+    b.textContent = m.name;
+    b.title = m.tip + (gray ? '（现在做不了）' : '');
+    if(!gray) b.addEventListener('click', () => setMode(m.id));
+    bar.appendChild(b);
+  }
+}
+
 function renderRoom(){
+  renderModeBar();
   const wrap = $('#dockKeys');
   wrap.innerHTML = '';
   const opts = optionList();
@@ -964,6 +2051,7 @@ function renderRoom(){
 }
 
 function optionList(){
+  if(G.day >= ACT2_START_DAY) return act2Options();
   const opts = [];
   for(const o of OBJECTS){
     if(o.dynamic){
@@ -978,6 +2066,13 @@ function optionList(){
   for(const c of G.todayCarers){
     opts.push({ kind:'carer', ref:c, name:c.name, glyph:c.glyph, cat:c.cat, locked:false, gone:false });
   }
+  /* 婴儿期专属：主动哭闹；哭哑之后换成"自己憋着" */
+  if(G.day < ACT2_START_DAY && !G.cryMuted){
+    opts.push({ kind:'cry', ref:{ id:'cry', name:'哭闹', glyph:'哭', cat:'人' }, name:'哭闹', glyph:'哭', cat:'人', locked:false, gone:false });
+  }
+  if(G.day < ACT2_START_DAY && G.cryMuted){
+    opts.push({ kind:'hold', ref:{ id:'hold', name:'自己憋着', glyph:'憋', cat:'自己' }, name:'自己憋着', glyph:'憋', cat:'自己', locked:false, gone:false });
+  }
   for(const o of opts){
     o.bored = !o.locked && !o.gone && isBored(intKey(o));
   }
@@ -988,7 +2083,7 @@ function makeKey(o, inMore){
   const el = document.createElement('div');
   el.className = 'opt-key' + (o.locked ? ' locked':'') + (o.gone ? ' absent':'') + (o.bored ? ' bored':'');
   const c = CATS[o.cat];
-  const catLab = o.locked ? '？' : (o.gone ? '不在家' : (o.bored ? '腻了' : c.name));
+  const catLab = o.locked ? '？' : (o.gone ? (o.ref && o.ref.away ? '够不着' : (o.ref && o.ref.gk && String(o.ref.gk).indexOf('_school') > 0) ? '今天没来' : '不在家') : (o.bored ? '腻了' : c.name));
   el.innerHTML =
     '<div class="ok-glyph" style="background:'+c.color+'">'+o.glyph+'</div>'+
     '<div class="ok-txt"><div class="ok-name">'+o.name+'</div><div class="ok-cat">'+catLab+'</div>'+
@@ -997,6 +2092,9 @@ function makeKey(o, inMore){
     if(o.bored && inMore){ observeBored(o, el); }
     else if(o.kind === 'carer') observeCarer(o.ref, el);
     else if(o.kind === 'toy') observeToy(o.ref, el);
+    else if(['look','touch','focus','social','free','noisy'].includes(o.kind)) act2Observe(o, el);
+    else if(o.kind === 'cry') cryAct(o, el);
+    else if(o.kind === 'hold') holdAct(o, el);
     else observe(o.ref, el);
     closeMoreModal();
   });
@@ -1032,6 +2130,8 @@ function renderLog(target, mems){
     if(m.kind === 'absent') extra = '<span class="irrelevant">不算了解</span>';
     if(m.kind === 'hijack') extra = '<span class="irrelevant">身不由己</span>';
     if(m.kind === 'bored') extra = '<span class="irrelevant">看过了，没意思</span>';
+    if(m.kind === 'bond') extra = '<span class="irrelevant">社交</span>';
+    if(m.kind === 'force') extra = '<span class="irrelevant">不得不选</span>';
     d.innerHTML = '<div class="who">第 '+m.day+' 天 · '+m.src+extra+'</div><div>'+m.text+'</div>';
     box.appendChild(d);
   }
@@ -1053,6 +2153,8 @@ function showToast(m){
   if(m.kind === 'absent') extra = '<span class="irrelevant">不算了解</span>';
   if(m.kind === 'hijack') extra = '<span class="irrelevant">身不由己</span>';
   if(m.kind === 'bored') extra = '<span class="irrelevant">看过了，没意思</span>';
+  if(m.kind === 'bond') extra = '<span class="irrelevant">社交</span>';
+  if(m.kind === 'force') extra = '<span class="irrelevant">不得不选</span>';
   t.innerHTML = '<div class="who">第 '+m.day+' 天 · '+m.src+extra+'</div><div>'+m.text+'</div>';
   host.appendChild(t);
   requestAnimationFrame(() => t.classList.add('show'));
@@ -1088,18 +2190,25 @@ function isFussy(){ return !!G.family.mood.fussy; }
 
 /* 抱起判定与执行：返回 true 表示本次注视已被劫持消耗 */
 function tryHijack(el){
+  if(G.day >= ACT2_START_DAY) return false;   /* 童年期不再触发婴儿抱起 */
   const hijackP = isFussy() ? 0.35 : 0.20;
   if(Math.random() >= hijackP) return false;
+  doHijack(el, false);
+  maybeEvent();
+  consumeAction();
+  return true;
+}
+
+/* 抱起执行：谁在场谁抱；fromCry＝哭闹引来的抱，印象加倍 */
+function doHijack(el, fromCry){
   G.hijackCount += 1;
   G.observeCount += 1;
-
   const mP = G.present.mother, fP = G.present.father;
   const carers = G.todayCarers;
-
+  const bump = fromCry ? 2 : 1;
   if(mP || fP){
-    /* 父母优先抱；另一位在场则追加二段"隔怀看见" */
     const carrier = mP ? 'mother' : 'father';
-    G.know[carrier] += 1;
+    G.know[carrier] += bump;
     G.focus['人'] += 1;
     const who = carrier === 'mother' ? '母亲抱起' : '父亲抱起';
     addMem({ day:G.day, src:who, text:pickUnused('hijack_self', HIJACK_SELF), kind:'hijack' });
@@ -1110,18 +2219,14 @@ function tryHijack(el){
       addMem({ day:G.day, src:who + ' · ' + (other==='father'?'看见父亲':'看见母亲'), text:HIJACK_TO_OTHER[other], kind:'hijack' });
     }
   } else if(carers.length){
-    /* 父母都不在：由在场照看者抱起，效果按人设不同 */
     const carer = pick(carers);
-    G.knowCare[carer.type] = (G.knowCare[carer.type]||0) + 1;
+    G.knowCare[carer.type] = (G.knowCare[carer.type]||0) + bump;
     G.focus[carer.cat] = (G.focus[carer.cat]||0) + 1;
     addMem({ day:G.day, src:carer.name + '抱起', text:carer.hijackText, kind:'hijack' });
   } else {
     addMem({ day:G.day, src:'大人抱起 · 落空', text:pickUnused('hijack_none', HIJACK_NONE), kind:'hijack', irrelevant:true });
   }
-  flash(el);
-  maybeEvent();
-  consumeAction();
-  return true;
+  if(el) flash(el);
 }
 
 function observe(obj, el){
@@ -1251,6 +2356,13 @@ function maybeToyReplenish(){
 /* 从「…」里主动点腻味的格子：得到的是"看过了，没意思" */
 function observeBored(o, el){
   const k = intKey(o);
+  if(G.adhdBorn){   /* v1.1f：ADHD 不会回头去看没意思的东西 */
+    addMem({ day:G.day, src:'坐不住', text: pickUnused('adhd_ref', ADHD_REFUSE), kind:'obs' });
+    if(el) flash(el);
+    consumeAction();
+    renderAll(); renderRoom();
+    return;
+  }
   const src = o.kind==='carer' ? o.ref.name : o.ref.name;
   addMem({ day:G.day, src:src + '（已看过）', text:pickUnused('bored_'+k, BORED_POOL), kind:'bored', irrelevant:true });
   G.judge[k] = 'bored';
@@ -1285,6 +2397,8 @@ function rollZhuazhou(){
   return '满桌东西随你挑，你爬过去，一把攥住「'+sel.item+'」。'+sel.text+' 它从此归你，成了你的第一件玩具。';
 }
 
+/* 性格中文名映射（终局判词用） */
+const TRAIT_NAME = { introvert:'内向', extrovert:'外向', adhd:'ADHD', brat:'熊孩子', plain:'平常' };
 /* 固定字符串池也用不放回（兼容字符串数组与 {text} 对象数组） */
 function pickUnused(key, pool){
   const idx = pool.map((_,i)=>i);
@@ -1295,7 +2409,7 @@ function pickUnused(key, pool){
 function consumeAction(){
   G.action += 1;
   if(G.action >= PER_DAY){ endDay(); }
-  else { renderAll(); renderRoom(); }
+  else { if(G.day >= ACT2_START_DAY) onSlotStep(); renderAll(); renderRoom(); }
 }
 
 function flash(el){
@@ -1321,14 +2435,24 @@ function endDay(){
   G.day += 1;
   G.growth += 1;
   G.action = 0;
-  G.family.mood = pick(BABY_MOODS);
+  if(G.day >= ACT2_START_DAY){
+    G.kidMood = pick(KID_MOODS);                                /* 童年期：掷童年状态，不再用婴儿状态 */
+    fadeBonds();                                                /* 浅关系淡化，深刻关系保留 */
+    rollTouchGray();                                            /* 内向者每日掷"敢不敢伸手" */
+    if(G.day === ACT2_START_DAY) rollTraits();                  /* 入园日：由第一幕数据定性格 */
+  }
+  if(G.day < ACT2_START_DAY && Math.random() < 0.4) hungerCry(); /* 婴儿期每天四成概率饿哭 */
+  else { G.family.mood = pick(BABY_MOODS); }
   rollPresence();
+  if(G.day >= ACT2_START_DAY) resetSlotTracker();
   const p = [];
   if(!G.present.father && G.tpl.father.presence < 1) p.push('父亲出车/夜班，今天不在家');
   if(!G.present.mother && G.tpl.mother.presence < 1) p.push('母亲外出帮工，今天不在家');
   if(G.todayCarers.length) p.push(G.todayCarers.map(c=>c.name).join('、') + '来照看你');
   let msg;
-  if(G.growth === 1){
+  if(G.day >= ACT2_START_DAY){
+    msg = day2Transition() + (p.length ? '<br>（' + p.join('；') + '）' : '');
+  } else if(G.growth === 1){
     msg = '你会翻身、会抓东西、能分辨家里每个人的脚步声。有些门在身体里悄悄打开了。' + (p.length ? '<br>（' + p.join('；') + '）' : '');
   } else {
     msg = '你第一次认出镜子里的是自己。从今天起，你不只是感觉世界——你开始"看见"它。新的事物解锁了。' + (p.length ? '<br>（' + p.join('；') + '）' : '');
@@ -1338,12 +2462,20 @@ function endDay(){
   const ov = document.createElement('div');
   ov.className = 'overlay';
   let zzHtml = '';
+  let head = '第 '+G.day+' 天';
   if(G.growth === 1 && !G.zhuazhou){
     const zzMsg = rollZhuazhou();
     addMem({ day:G.day, src:'抓周', text:zzMsg, kind:'grow' });
     zzHtml = '<h2 style="margin-top:14px;">抓 周</h2><p>'+zzMsg+'</p>';
   }
-  ov.innerHTML = '<div class="box"><h2>第 '+G.day+' 天</h2><p class="center">'+msg+'</p>'+zzHtml+'<br><button class="btn">继 续</button></div>';
+  if(G.day === ACT2_START_DAY){
+    head = '入 园';
+    zzHtml = '<h2 style="margin-top:14px;">' + G.school.name + '</h2><p>' +
+             (G.kindergarten==='boarder' ? '寄养制：吃睡都在园里，一周回家一两次。' : '接送制：每天有人送你园、接你回。') +
+             '（家庭在场率 ' + Math.round((G.tpl.father.presence+G.tpl.mother.presence)/2*100) + '% · 合计收入 ' + (G.family.incF+G.family.incM) + ' 元/月）</p>' +
+             '<h2 style="margin-top:16px;">性 格</h2><p>' + traitIntroText() + '</p>';
+  }
+  ov.innerHTML = '<div class="box"><h2>'+head+'</h2><p class="center">'+msg+'</p>'+zzHtml+'<br><button class="btn">继 续</button></div>';
   document.body.appendChild(ov);
   ov.querySelector('button').addEventListener('click', () => { ov.remove(); renderAll(); renderRoom(); });
   renderAll(); renderRoom();
@@ -1381,20 +2513,27 @@ function finish(){
   } else if(G.know.father < G.know.mother - 2){
     shallowNote = ' · 你更熟悉母亲，父亲更像一张常不在的椅子';
   }
+  if(GENDER_END[G.gender]) shallowNote += GENDER_END[G.gender];
+  if(G.cryLearned && !G.cryMuted) shallowNote += CRY_END.learned;
+  if(G.cryMuted) shallowNote += CRY_END.silenced;
   if(G.trauma > 0) shallowNote += ' · 一次弄坏东西换来的训斥，让你此后伸手前都会先停半秒';
   if(G.spoiled >= 2) shallowNote += ' · 没有人为你立过规矩，你把"想要"当成天经地义';
   if(G.boredHits >= 3) shallowNote += ' · 你过早地给很多东西盖过"没意思"——眼界宽了，耐心薄了';
+  const deeps = (G.bonds||[]).filter(b=>b.deep);
+  if(deeps.length) shallowNote += ' · 到故事尽头还刻在心里的名字：' + deeps.map(b=>b.name).join('、');
+  if((G.traits||[]).some(t=>t!=='plain')) shallowNote += ' · 幕启那年，你已经是' + (G.traits||[]).map(t=>TRAIT_NAME[t]||t).join('、') + '的大孩子了';
   $('#endFamLine').textContent =
     '出生于一个' + G.family.level + '的「' + G.tpl.name + '」家庭 · 父亲是' + G.family.father + '，母亲是' + G.family.mother + shallowNote;
 
   const stats = $('#endStats');
   stats.innerHTML =
     statCard(G.observeCount,'次注视') +
-    statCard(G.hijackCount,'次被抱起') +
+    statCard(G.hijackCount + ' / ' + G.cries, '次被抱 · 次哭闹') +
     statCard(G.know.father + ' / ' + G.know.mother,'对父/母的熟悉度') +
     statCard(G.zhuazhou ? G.zhuazhou.item : '—','抓周抓到的东西') +
     statCard(G.boredHits,'次"没意思"') +
-    statCard((G.trauma>0?'有':'无')+' / '+(G.spoiled>=2?'野':'乖'),'创伤 / 性情');
+        statCard((G.traits||[]).map(t=>TRAIT_NAME[t]||t).join('/') || '—','性格底色') +
+    statCard((G.bonds||[]).length+' / '+(G.bonds||[]).filter(b=>b.deep).length,'玩伴 / 扎下根的');
 
   renderLog('#endMem', G.mem);
 
@@ -1440,6 +2579,19 @@ function bindMode(id, mode){
 }
 bindMode('mpNormal','normal'); bindMode('mpLeft','leftbehind'); bindMode('mpOrphan','orphan');
 
+let START_GENDER = 'random';
+function bindGender(id, g){
+  const ids = ['gRandom','gBoy','gGirl'];
+  const b = document.getElementById(id);
+  if(!b) return;
+  b.addEventListener('click', () => {
+    START_GENDER = g;
+    ids.forEach(x => { const e = document.getElementById(x); if(e) e.classList.remove('on'); });
+    b.classList.add('on');
+  });
+}
+bindGender('gRandom','random'); bindGender('gBoy','boy'); bindGender('gGirl','girl');
+
 function startGame(){
   newGame(START_MODE);
   closeMoreModal();
@@ -1463,6 +2615,9 @@ $('#btnHome').addEventListener('click', () => {
 if(typeof navigator!=='undefined' && 'serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
 }
+
+
+
 </script>
 </body>
 </html>

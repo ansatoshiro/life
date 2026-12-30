@@ -1,5 +1,5 @@
 /* 人生 · 观察原型 — 离线壳缓存 */
-const CACHE = 'life-observe-v0.8';
+const CACHE = 'life-observe-v1.1f';
 const SHELL = [
   './',
   './index.html',
